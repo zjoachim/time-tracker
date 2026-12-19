@@ -1,9 +1,9 @@
 ---
 layout: home
-title: AppTimer
+title: Time Tracker
 
 hero:
-  name: AppTimer
+  name: Time Tracker
   text: Windows程序使用时间追踪器
   tagline: 解压即用，9 个页面，常驻内存约 50MB
   actions:
@@ -15,7 +15,7 @@ hero:
       link: /guide
     - theme: alt
       text: GitHub Releases
-      link: https://github.com/zjoachim/apptimer/releases
+      link: https://github.com/zjoachim/time-tracker/releases
 ---
 
 <style>

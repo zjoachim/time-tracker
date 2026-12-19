@@ -305,12 +305,12 @@ def diagnose():
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         nid.uCallbackMessage = WM_TRAY
         nid.hIcon = icon
-        nid.szTip = "AppTimer 诊断"
+        nid.szTip = "Time Tracker 诊断"
         ok = shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
         out.append("NIM_ADD=%s err=%s" % (ok, kernel32.GetLastError()))
         if ok:
             nid.uFlags = NIF_INFO
-            nid.szInfoTitle = "AppTimer 诊断"
+            nid.szInfoTitle = "Time Tracker 诊断"
             nid.szInfo = "诊断气泡：看到这条说明通知链路是通的"
             nid.dwInfoFlags = NIIF_INFO
             ok2 = shell32.Shell_NotifyIconW(1, ctypes.byref(nid))
@@ -330,12 +330,12 @@ def diagnose():
             nid2.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
             nid2.uCallbackMessage = WM_TRAY
             nid2.hIcon = icon
-            nid2.szTip = "AppTimer 诊断2"
+            nid2.szTip = "Time Tracker 诊断2"
             ok3 = shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid2))
             out.append("NIM_ADD(普通窗口)=%s err=%s" % (ok3, kernel32.GetLastError()))
             if ok3:
                 nid2.uFlags = NIF_INFO
-                nid2.szInfoTitle = "AppTimer 诊断2"
+                nid2.szInfoTitle = "Time Tracker 诊断2"
                 nid2.szInfo = "普通窗口的气泡"
                 nid2.dwInfoFlags = NIIF_INFO
                 out.append("NIM_MODIFY=%s" % shell32.Shell_NotifyIconW(1, ctypes.byref(nid2)))

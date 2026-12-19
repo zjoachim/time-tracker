@@ -1,4 +1,4 @@
-# AppTimer v3
+# Time Tracker v3
 
 目标：**在 50MB 内存内，保住 v2 的视觉观感**（v2 现状 363MB，其中 306-332MB 在 WebView2 子进程）。
 
@@ -12,7 +12,7 @@
 | 前台进程只读探测 `app/foreground.py` | 已完成 |
 | 顶栏 + tab 导航（可点击切换） | 已完成 |
 | 概览页（大号总时长 / 分类胶囊 / 应用列表 / 滚轮翻页 / 悬停数据刷新） | 已完成 |
-| 设置页：**自定义数据位置 + 自动迁移**（只搬 AppTimer 自己的条目，复制 → 逐文件校验 → 源目录保留；记录旧数据可清理） | 已完成 |
+| 设置页：**自定义数据位置 + 自动迁移**（只搬 Time Tracker 自己的条目，复制 → 逐文件校验 → 源目录保留；记录旧数据可清理） | 已完成 |
 | **采集器**：SetWinEventHook 事件驱动 + 1 秒节拍，写 SQLite（app/day/hour 三表，天/时钳制） | 已完成 |
 | UWP 应用解析（ApplicationFrameHost → EnumChildWindows）、有声即算在看、休眠跳段、单实例 | 已完成 |
 | 图表页：环形图/柱状图 × 今日/累计，自绘切换按钮，前 10 名 | 已完成 |
@@ -110,7 +110,7 @@ v2 的动效来源是 ECharts 默认参数：`animationDuration=1000ms`、`anima
 
 ## 命名约定（重要）
 
-`v3` 是开发者内部代号，**用户界面里不出现**：窗口标题就是「程序使用时间追踪器」，顶栏只有「AppTimer」，PDF 落款「由 AppTimer 生成」。
+`v3` 是开发者内部代号，**用户界面里不出现**：窗口标题就是「程序使用时间追踪器」，顶栏只有「Time Tracker」，PDF 落款「由 Time Tracker 生成」。
 内部标识（文件名 `v3.db` / `v3-settings.json` / 互斥体 `AppTimerV3_SingleInstance` / 环境变量 `V3_*`）保留 v3，用于区分数据与调试。
 
 ## 细节约定
@@ -138,9 +138,9 @@ on_wheel(delta, state, snap) -> bool
 
 - 默认位置：`%LOCALAPPDATA%\AppTimer\` → 数据在 `%LOCALAPPDATA%\AppTimer\程序使用记录\`
 - 自定义位置：例如选 `C:\Users\Joachim\Desktop\chaos` → 数据在 `...\chaos\程序使用记录\`，位置里的其它文件一概不碰
-- 换位置：把当前数据目录里 **AppTimer 自己的条目**（`YYYY-MM-DD` 日期目录、5 个 json、`v3.db` 及 WAL、周报/累计导出）复制过去并逐文件校验，原目录保留；数据为空时直接切换不复制
+- 换位置：把当前数据目录里 **Time Tracker 自己的条目**（`YYYY-MM-DD` 日期目录、5 个 json、`v3.db` 及 WAL、周报/累计导出）复制过去并逐文件校验，原目录保留；数据为空时直接切换不复制
 - **打开数据目录**：设置页「打开」按钮直接调起资源管理器
-- **清理旧数据**：只删 AppTimer 自己的条目；删完目录变空时**连目录一起删掉**，目录里还有别的文件则保留并提示
+- **清理旧数据**：只删 Time Tracker 自己的条目；删完目录变空时**连目录一起删掉**，目录里还有别的文件则保留并提示
 - 配置文件：`%LOCALAPPDATA%\AppTimer\v3-settings.json`（删掉它等于恢复默认）
 - v3 与 v2 完全隔离：不读、不写、不迁移 v2 的 `程序使用记录`
 

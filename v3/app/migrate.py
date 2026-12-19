@@ -1,4 +1,4 @@
-"""数据目录迁移：只搬 AppTimer 自己的文件，复制 + 逐文件校验，源目录保留。"""
+"""数据目录迁移：只搬 Time Tracker 自己的文件，复制 + 逐文件校验，源目录保留。"""
 import re
 import shutil
 from pathlib import Path
@@ -9,7 +9,7 @@ DATA_FILES = {"数据.json", "累计数据.json", "分类标签.json", "使用�
 
 
 def is_data_entry(path):
-    """只认 AppTimer 自己的目录/文件，目录里其它东西一律不碰。"""
+    """只认 Time Tracker 自己的目录/文件，目录里其它东西一律不碰。"""
     path = Path(path)
     if path.is_dir():
         return bool(DAY_DIR.match(path.name))
@@ -31,7 +31,7 @@ def entries(root):
 
 
 def snapshot(root):
-    """相对路径 -> 文件大小，只统计 AppTimer 自己的条目。"""
+    """相对路径 -> 文件大小，只统计 Time Tracker 自己的条目。"""
     root = Path(root)
     out = {}
     for item in entries(root):
@@ -50,7 +50,7 @@ def stats(root):
 
 
 def purge(root):
-    """只删除 root 里 AppTimer 自己的条目，返回 (条目数, 释放字节数, 目录是否已删除)。
+    """只删除 root 里 Time Tracker 自己的条目，返回 (条目数, 释放字节数, 目录是否已删除)。
 
     目录里还有别的文件时保留目录本身。
     """
@@ -93,7 +93,7 @@ def _inside(child, parent):
 
 
 def migrate(src, dst):
-    """把 src 下 AppTimer 自己的数据复制到 dst 并校验。返回 {'ok','files','bytes','error'}。"""
+    """把 src 下 Time Tracker 自己的数据复制到 dst 并校验。返回 {'ok','files','bytes','error'}。"""
     src, dst = Path(src), Path(dst)
     if not src.is_dir():
         return {"ok": False, "error": "源目录不存在：%s" % src}
@@ -103,7 +103,7 @@ def migrate(src, dst):
         return {"ok": False, "error": "目标目录不能与当前目录互相嵌套"}
     moves = entries(src)
     if not moves:
-        return {"ok": False, "error": "源目录里没有 AppTimer 数据"}
+        return {"ok": False, "error": "源目录里没有 Time Tracker 数据"}
     try:
         dst.mkdir(parents=True, exist_ok=True)
     except OSError as exc:

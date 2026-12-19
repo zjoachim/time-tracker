@@ -1,6 +1,6 @@
 # 源代码
 
-AppTimer 用 Python 3.14 同时写界面和采集，没有前端构建链：窗口是原生的，界面由 Pillow 画好后贴到 tkinter 画布上。
+Time Tracker 用 Python 3.14 同时写界面和采集，没有前端构建链：窗口是原生的，界面由 Pillow 画好后贴到 tkinter 画布上。
 
 ## 目录结构
 
@@ -82,9 +82,9 @@ v2 是「Python HTTP 服务 + Vue 3 前端 + Edge 无边框窗口」的架构，
 
 ## 许可证
 
-AppTimer **源码可见（source-available）**，采用自定义许可 —— 源码公开可读，但**不是 OSI 定义的开源协议**：
+Time Tracker **源码可见（source-available）**，采用自定义许可 —— 源码公开可读，但**不是 OSI 定义的开源协议**：
 
 - **可以**：免费下载、安装、自用；原样分享官方安装包或官方下载链接（保留许可与版权声明）
 - **不可以**：商用（销售、捆绑、付费服务、企业内部生产性使用）、修改/反编译/反汇编、再发布源码或衍生版本、拿它的名称与图标给自己背书
 
-完整条款见仓库根目录的 [LICENSE](https://github.com/zjoachim/apptimer/blob/main/LICENSE)。程序内使用的第三方组件（Python、Pillow、fpdf2、PyInstaller 等）仍遵循各自的许可。
+完整条款见仓库根目录的 [LICENSE](https://github.com/zjoachim/time-tracker/blob/main/LICENSE)。程序内使用的第三方组件（Python、Pillow、fpdf2、PyInstaller 等）仍遵循各自的许可。

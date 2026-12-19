@@ -189,7 +189,7 @@ def draw(f, status="", hover=None):
     f.hline(MARGIN, 490, RIGHT, theme.BORDER)
     _row(f, 506, "该数据目录内容")
     _pill(f, IMPORT_X, IMPORT_Y, IMPORT_W, IMPORT_H, "导入旧版数据…", False, hover == "import_v2")
-    f.text(MARGIN, 530, "AppTimer 数据 %d 个文件 · 合计 %.1f MB" % (files, total / 1024 / 1024),
+    f.text(MARGIN, 530, "Time Tracker 数据 %d 个文件 · 合计 %.1f MB" % (files, total / 1024 / 1024),
            12, theme.TEXT, mono=True)
     f.text(MARGIN, 550, "空闲阈值＝无输入多久停表；保存间隔＝多久落库；数据保留＝0 或留空为永久。",
            11, theme.DIM)

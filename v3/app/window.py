@@ -266,7 +266,7 @@ class App:
                 return True
         except Exception:
             pass
-        ok = toast.show(self.root, title.replace("AppTimer · ", ""), body)
+        ok = toast.show(self.root, title.replace("Time Tracker · ", ""), body)
         if not ok:
             applog.log("通知失败：%s / %s" % (title, body))
         return ok
@@ -331,7 +331,7 @@ class App:
         self._goal_alert_date = today
         config.set_goal_alert_date(today)      # 跨进程也只提醒一次
         # 气泡第一行是进程名（dev 下是 Python），所以把产品名放进标题行
-        sent = self.notify("AppTimer · 今日超出预算",
+        sent = self.notify("Time Tracker · 今日超出预算",
                            "今日已用 %s，预算 %s" % (theme.fmt_minutes(used),
                                                  theme.fmt_minutes(goal)))
         self.status = "已超出每日目标" + ("，已发送提醒" if sent else "")
@@ -367,7 +367,7 @@ class App:
         want = (config.get_pomodoro()[3] if kind == "work_done"
                 else config.get_pomodoro()[4])
         if want:
-            self.notify("AppTimer · 番茄钟", hint)
+            self.notify("Time Tracker · 番茄钟", hint)
         self.status = hint
         if self.tab == "番茄钟":
             theme.anim_start(state)

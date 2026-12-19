@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(r"D:\apptimer\v3\assets")
+OUT = Path(__file__).resolve().parents[1] / "assets"
 DARK = (16, 16, 22, 255)
 WHITE = (247, 247, 250, 255)
 DIMWHITE = (208, 208, 218, 255)

@@ -49,7 +49,7 @@ def export_pdf(path=None):
         pdf.cell(0, 12, "程序使用报告", new_x="LMARGIN", new_y="NEXT")
         pdf.set_font(FONT, size=10)
         pdf.set_text_color(110, 110, 120)
-        pdf.cell(0, 6, "%s · 由 AppTimer 生成于 %s"
+        pdf.cell(0, 6, "%s · 由 Time Tracker 生成于 %s"
                  % (date, datetime.now().strftime("%Y-%m-%d %H:%M")),
                  new_x="LMARGIN", new_y="NEXT")
         pdf.ln(4)

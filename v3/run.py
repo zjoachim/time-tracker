@@ -1,4 +1,4 @@
-"""AppTimer 入口。"""
+"""Time Tracker 入口。"""
 import os
 import sys
 
@@ -131,7 +131,7 @@ def _selftest(out_path):
             probe = tray_mod.Tray(lambda: None, lambda: None)
             started = probe.start()
             lines.append("托盘注册: %s (ok=%s)" % (started, probe.ok))
-            sent = probe.notify("AppTimer · 自检", "如果你看到这条，通知是通的")
+            sent = probe.notify("Time Tracker · 自检", "如果你看到这条，通知是通的")
             lines.append("气泡通知: %s" % sent)
             lines.append("托盘诊断: " + " | ".join(tray_mod.diagnose()))
             import time as _t

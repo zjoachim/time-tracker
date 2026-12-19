@@ -22,7 +22,7 @@ PDF。概览页右上角「导出 PDF」生成 `报告_YYYY-MM-DD.pdf`，包含�
 
 ## 为什么有些程序没有被记录？
 
-AppTimer 按「前台窗口」计时，所以：没有窗口的后台服务不会出现；同一程序开了多个窗口会合并成一条记录；UWP 系统应用（计算器、照片、设置等）会穿透到真实进程，可以正常记到。
+Time Tracker 按「前台窗口」计时，所以：没有窗口的后台服务不会出现；同一程序开了多个窗口会合并成一条记录；UWP 系统应用（计算器、照片、设置等）会穿透到真实进程，可以正常记到。
 
 ## 需要联网吗？
 
@@ -38,7 +38,7 @@ AppTimer 按「前台窗口」计时，所以：没有窗口的后台服务不�
 
 ## 杀毒软件报毒？
 
-PyInstaller 打包的未签名 exe 容易被误报，可以加白名单，或者直接从 [GitHub 仓库](https://github.com/zjoachim/apptimer) 拿源码用 Python 3.14 运行。
+PyInstaller 打包的未签名 exe 容易被误报，可以加白名单，或者直接从 [GitHub 仓库](https://github.com/zjoachim/time-tracker) 拿源码用 Python 3.14 运行。
 
 ## v1、v2、v3 有什么区别？
 
@@ -48,4 +48,4 @@ PyInstaller 打包的未签名 exe 容易被误报，可以加白名单，或者
 
 因为程序没有代码签名：网页直接下发 `.exe` 时 Edge 会拦一道「通常不会下载」，压缩包不触发。解开 zip 就是 `AppTimer-v3.exe`，双击运行。
 
-如果解压后运行仍被杀软拦，可以加白名单，或者从 [GitHub 仓库](https://github.com/zjoachim/apptimer) 拿源码用 Python 3.14 运行。
+如果解压后运行仍被杀软拦，可以加白名单，或者从 [GitHub 仓库](https://github.com/zjoachim/time-tracker) 拿源码用 Python 3.14 运行。

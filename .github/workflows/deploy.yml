@@ -24,7 +24,7 @@ jobs:
         working-directory: web/site
 
       - name: Build
-        run: npx vitepress build --base /apptimer/
+        run: npx vitepress build --base /time-tracker/
         working-directory: web/site
 
       - uses: actions/configure-pages@v4

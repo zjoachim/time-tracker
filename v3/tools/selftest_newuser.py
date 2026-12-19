@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(r"D:\apptimer\v3")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 SANDBOX = Path(tempfile.mkdtemp(prefix="v3newuser_"))

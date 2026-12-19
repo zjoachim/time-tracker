@@ -1,6 +1,6 @@
 import os, sys
 from pathlib import Path
-ROOT = Path(r"D:\apptimer\v3"); sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 os.environ.pop("V3_START_TAB", None)
 from app import window
 from app.ui import shell

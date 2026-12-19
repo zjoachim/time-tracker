@@ -1,9 +1,9 @@
-# AppTimer · 程序使用时间追踪器
+# Time Tracker（TT）· 程序使用时间追踪器
 
 一个只跑在 Windows 上的程序使用时间追踪器：自动记录你在每个程序上花了多久，按天、按小时、按应用统计，支持分类、别名、趋势、番茄钟和今日预算。
 纯本地运行，不联网、不需要账号，数据就是一个 SQLite 文件。
 
-> **English** — AppTimer is a Windows-only app usage tracker. It records how long you spend in each program,
+> **English** — Time Tracker (TT) is a Windows-only app usage tracker. It records how long you spend in each program,
 > aggregates by day / hour / app, and adds categories, aliases, trend charts, a Pomodoro timer and a daily budget.
 > Everything runs locally: no network, no account, and all data lives in a single SQLite file.
 

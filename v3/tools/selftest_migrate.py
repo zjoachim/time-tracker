@@ -50,7 +50,7 @@ mix = base / "mix"
 (mix / "累计数据.json").write_text("{}", encoding="utf-8")
 (mix / "我的照片.png").write_bytes(b"x" * 5)
 removed, freed, dir_removed = migrate.purge(mix)
-check("只删 AppTimer 条目", removed == 2, removed)
+check("只删 Time Tracker 条目", removed == 2, removed)
 check("无关文件保留", (mix / "我的照片.png").exists())
 check("数据条目已删", not (mix / "2026-11-14").exists() and not (mix / "累计数据.json").exists())
 check("有其它文件时目录保留", mix.is_dir() and not dir_removed)

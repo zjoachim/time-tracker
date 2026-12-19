@@ -139,7 +139,7 @@ def clean_previous(app):
     files, total = migrate.stats(prev)
     if not messagebox.askyesno(
             "清理旧数据",
-            "将从下面位置删除 %d 个 AppTimer 数据文件（%.1f MB）：\n\n%s\n\n"
+            "将从下面位置删除 %d 个 Time Tracker 数据文件（%.1f MB）：\n\n%s\n\n"
             "该目录里的其它文件不会动。" % (files, total / 1024 / 1024, prev)):
         return
     removed, freed, dir_removed = migrate.purge(prev)

@@ -73,7 +73,7 @@ def header_hit(x, y):
 
 def draw_shell(f, active, header):
     f.hline(0, 43, theme.W, theme.BORDER)
-    f.text(20, 15, "AppTimer", 12, theme.TEXT, spacing=0.7)
+    f.text(20, 15, "Time Tracker", 12, theme.TEXT, spacing=0.7)
 
     hover = header.get("hover")
     hot_header = hover[1] if hover and hover[0] == "header" else None
@@ -98,7 +98,7 @@ def draw_shell(f, active, header):
 
     tw_date = _tw(date, 12)
     app_right = right_limit - tw_total - 16
-    app_room = app_right - 16 - tw_date - 100     # 100 = "AppTimer" 标题的预留
+    app_room = app_right - 16 - tw_date - 100     # 100 = "Time Tracker" 标题的预留
     app_text = _fit(app, app_room, 12)
     if app_text:
         f.text(app_right - _tw(app_text, 12), 15, app_text, 12, theme.DIM)
