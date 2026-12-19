@@ -107,9 +107,22 @@ def _find_window():
 
 
 def _focus_window(hwnd):
+    """把已有实例的窗口真正唤出来：先 SHOW（隐藏窗口 SW_RESTORE 不会显示），再恢复并置前。"""
+    u = ctypes.windll.user32
     try:
-        ctypes.windll.user32.ShowWindow(hwnd, 9)           # SW_RESTORE
-        ctypes.windll.user32.SetForegroundWindow(hwnd)
+        u.ShowWindow(hwnd, 5)              # SW_SHOW：隐藏的窗口也能显示出来
+        if u.IsIconic(hwnd):
+            u.ShowWindow(hwnd, 9)          # SW_RESTORE：从最小化恢复
+        u.BringWindowToTop(hwnd)
+        u.SetForegroundWindow(hwnd)
+        # 部分系统前置会被拒绝，补一次 AttachThreadInput 太重，这里用闪光提示
+        FLASHW_ALL, FLASHW_TIMERNOFG = 0x3, 0xC
+        class FLASHWINFO(ctypes.Structure):
+            _fields_ = [("cbSize", ctypes.c_uint), ("hwnd", ctypes.c_void_p),
+                        ("dwFlags", ctypes.c_uint), ("uCount", ctypes.c_uint),
+                        ("dwTimeout", ctypes.c_uint)]
+        info = FLASHWINFO(ctypes.sizeof(FLASHWINFO), hwnd, FLASHW_ALL, 3, 0)
+        u.FlashWindowEx(ctypes.byref(info))
     except OSError:
         pass
 
@@ -634,10 +647,22 @@ def main(silent=False):
         hwnd = _find_window()
         if hwnd:                       # 真的已经开着：把窗口叫到前面
             _focus_window(hwnd)
+            applog.log("已有实例在运行，已尝试唤出窗口")
             return
         if _take_over_zombie():        # 上一份崩了/被强杀，互斥体还占着
             mutex = _single_instance()
         if mutex is None:
             _already_running()
             return
-    App(mutex, start_hidden=silent).run()
+    try:
+        from . import startup as _startup
+        if _startup.sync():
+            applog.log("自启项路径已更新为当前程序")
+    except OSError:
+        pass
+    app = App(mutex, start_hidden=silent)
+    if silent and not app.tray.ok:
+        # 静默启动又没托盘 = 完全看不见，用户会以为没起来；这种情况直接把窗口显示出来
+        app._show()
+        applog.log("托盘不可用，静默启动改为显示窗口")
+    app.run()

@@ -140,6 +140,55 @@ def _selftest(out_path):
         except Exception as exc:
             lines.append("托盘探测异常: %s: %s" % (type(exc).__name__, exc))
             lines.append(traceback.format_exc()[-700:])
+        # 诊断 0：令牌里有没有沙箱组（这一步能判断"是环境限制还是程序问题"）
+        try:
+            import subprocess as _sp
+            out = _sp.run(["whoami", "/groups"], capture_output=True, text=True,
+                          encoding="mbcs", errors="replace").stdout
+            sandboxed = "CodexSandbox" in out
+            lines.append("令牌沙箱组: %s" % ("有（当前进程被沙箱限制）" if sandboxed else "无"))
+        except Exception as exc:
+            lines.append("令牌检查失败: %s" % exc)
+        # 诊断：进程身份 + 三处关键写入（定位到底是谁在拦）
+        try:
+            import ctypes as _ct
+            import ctypes.wintypes as _wt
+            k32 = _ct.windll.kernel32
+            adv = _ct.windll.advapi32
+
+            # 完整性级别
+            h = _wt.HANDLE()
+            _TOKEN_QUERY = 0x0008
+            adv.OpenProcessToken(k32.GetCurrentProcess(), _TOKEN_QUERY, _ct.byref(h))
+            size = _wt.DWORD(0)
+            adv.GetTokenInformation(h, 25, None, 0, _ct.byref(size))   # TokenIntegrityLevel
+            buf = _ct.create_string_buffer(size.value)
+            ok_ti = adv.GetTokenInformation(h, 25, buf, size, _ct.byref(size))
+            rid = -1
+            if ok_ti:
+                sid = _ct.cast(buf, _ct.POINTER(_ct.c_void_p))[0]
+                n = _ct.cast(sid, _ct.POINTER(_ct.c_ubyte))[1]
+                rid = _ct.cast(sid + 8 + 4 * (n - 1), _ct.POINTER(_ct.c_uint))[0]
+            sess = _wt.DWORD()
+            k32.ProcessIdToSessionId(k32.GetCurrentProcessId(), _ct.byref(sess))
+            lines.append("进程身份: 完整性RID=0x%X 会话=%s 管理员=%s"
+                         % (rid, sess.value, bool(_ct.windll.shell32.IsUserAnAdmin())))
+
+            # 三处关键写入
+            import tempfile, os as _os
+            for label, path in (
+                    ("%TEMP%", _os.path.join(tempfile.gettempdir(), "_apptimer_probe.txt")),
+                    ("LOCALAPPDATA", _os.path.join(_os.environ.get("LOCALAPPDATA", ""), "_apptimer_probe.txt")),
+                    ("数据目录", _os.path.join(str(store.data_root()), "_apptimer_probe.txt"))):
+                try:
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("x")
+                    _os.remove(path)
+                    lines.append("写入 %s: ok (%s)" % (label, path))
+                except OSError as exc:
+                    lines.append("写入 %s: 失败 %s (%s)" % (label, exc, path))
+        except Exception as exc:
+            lines.append("身份/写入诊断异常: %s: %s" % (type(exc).__name__, exc))
         lines.append("frozen: %s" % getattr(sys, "frozen", False))
     except Exception:
         lines.append("异常:\n" + traceback.format_exc())
@@ -147,7 +196,32 @@ def _selftest(out_path):
     return 0
 
 
+def _clean_stale_mei():
+    """单文件版会把运行时解压到 exe 旁边的 _MEIxxxx；被强杀就会留下，这里顺手清掉旧的。"""
+    import shutil
+    import time
+    from pathlib import Path
+
+    if not getattr(sys, "frozen", False):
+        return
+    try:
+        current = Path(getattr(sys, "_MEIPASS", "")).resolve()
+        base = Path(sys.executable).resolve().parent
+    except OSError:
+        return
+    for path in base.glob("_MEI*"):
+        try:
+            if not path.is_dir() or path.resolve() == current:
+                continue
+            if time.time() - path.stat().st_mtime < 120:   # 2 分钟内的可能还在用
+                continue
+            shutil.rmtree(path, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def main():
+    _clean_stale_mei()
     if len(sys.argv) > 2 and sys.argv[1] == "--selftest":
         sys.exit(_selftest(sys.argv[2]))
     from app.window import main as run_app

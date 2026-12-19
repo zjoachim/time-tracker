@@ -15,6 +15,36 @@ def _command():
     return '"%s" --silent' % exe
 
 
+def current_command():
+    """注册表里应该写的那条命令（打包后指向 exe 自己）。"""
+    return _command()
+
+
+def stored_command():
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            value, _ = winreg.QueryValueEx(key, VALUE_NAME)
+            return value or ""
+    except OSError:
+        return ""
+
+
+def sync():
+    """自愈：已经开了自启，但注册表里记的路径和现在跑的不是同一个（换过 exe 位置/版本）就改写。"""
+    if not is_enabled():
+        return False
+    want = _command()
+    if stored_command() == want:
+        return False
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE)
+        with key:
+            winreg.SetValueEx(key, VALUE_NAME, 0, winreg.REG_SZ, want)
+        return True
+    except OSError:
+        return False
+
+
 def is_enabled():
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
