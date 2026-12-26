@@ -827,7 +827,7 @@ function ensureLivebar() {
   if (!document.body.contains(livebar)) {
     livebar = document.createElement('p')
     livebar.className = 'tt-livebar'
-    livebar.innerHTML = '<span>Time Tracker <b>v3.0.1</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span>'
+    livebar.innerHTML = '<span>Time Tracker <b>v4.0</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span>'
     c.appendChild(livebar)
   }
   updateLiveClock()

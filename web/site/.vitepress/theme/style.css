@@ -2074,6 +2074,31 @@ html.tt-faq-mode .vp-doc._faq > div > h1::after { content: "FIELD QUESTIONS / �
   html.tt-faq-mode .vp-doc._faq > div > h1::after { display: none; }
 }
 
+/* 可读性复核修正：压掉 VitePress 给表格行/代码块继承的深色底与深色文字；FAQ 卡片不依赖新 JS 也能读 */
+html.tt-guide-mode .vp-doc._guide table tr, html.tt-changelog-mode .vp-doc._changelog table tr,
+html.tt-guide-mode .vp-doc._guide table thead, html.tt-changelog-mode .vp-doc._changelog table thead,
+html.tt-guide-mode .vp-doc._guide table tbody, html.tt-changelog-mode .vp-doc._changelog table tbody { background: transparent !important; background-color: transparent !important; border: 0 !important; }
+html.tt-guide-mode .vp-doc._guide table td, html.tt-changelog-mode .vp-doc._changelog table td { background-color: rgba(234,231,221,.2) !important; color: #181a20 !important; }
+html.tt-guide-mode .vp-doc._guide table tr:nth-child(2n) td, html.tt-changelog-mode .vp-doc._changelog table tr:nth-child(2n) td { background-color: rgba(8,9,12,.055) !important; }
+html.tt-guide-mode .vp-doc._guide table th, html.tt-changelog-mode .vp-doc._changelog table th { background-color: #08090c !important; color: #f3f1e9 !important; }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'], html.tt-changelog-mode .vp-doc._changelog div[class*='language-'] { color: #eae7dd !important; }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] pre, html.tt-changelog-mode .vp-doc._changelog div[class*='language-'] pre,
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] pre code, html.tt-changelog-mode .vp-doc._changelog div[class*='language-'] pre code,
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] pre code span, html.tt-changelog-mode .vp-doc._changelog div[class*='language-'] pre code span { color: #eae7dd !important; background: transparent !important; -webkit-text-fill-color: currentColor !important; }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] .copy, html.tt-changelog-mode .vp-doc._changelog div[class*='language-'] .copy { background-color: rgba(234,231,221,.13) !important; background-image: none !important; border: 1px solid rgba(234,231,221,.25) !important; }
+/* FAQ：旧缓存/脚本未包裹时保持可读的深色问答；包裹后卡片内才是深墨字 */
+html.tt-faq-mode .vp-doc._faq > div > h2.tt-faq-q { color: rgba(255,255,255,.9) !important; background: transparent !important; padding: 22px 44px 22px 0 !important; font-family: var(--tt-font-display) !important; font-size: 20px !important; font-weight: 400 !important; border-top: 1px solid rgba(255,255,255,.08) !important; }
+html.tt-faq-mode .vp-doc._faq > div > h2.tt-faq-q::before { content: ""; position: absolute; right: 14px; top: 50%; display: block; width: 9px; height: 9px; border: 0; border-right: 1.5px solid rgba(255,255,255,.7); border-bottom: 1.5px solid rgba(255,255,255,.7); background: transparent; font-size: 0; transform: translateY(-72%) rotate(45deg); }
+html.tt-faq-mode .vp-doc._faq > div > h2.tt-faq-q.is-open::before { content: ""; background: transparent; transform: translateY(-22%) rotate(-135deg); }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q { color: #08090c !important; background: transparent !important; padding: 16px 48px 15px 58px !important; font-size: 21px !important; border-top: 0 !important; border-bottom: 1px solid transparent !important; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q:hover { background: rgba(8,9,12,.035) !important; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q.is-open { border-bottom-color: rgba(8,9,12,.22) !important; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q::before { content: "+"; display: grid; place-items: center; right: 16px; width: 24px; height: 24px; border: 1px solid #08090c; background: transparent; color: #08090c; font-family: var(--tt-font-mono); font-size: 15px; transform: translateY(-50%); }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q.is-open::before { content: "−"; background: #08090c; color: #eae7dd; transform: translateY(-50%); }
+/* 文档阅读页不显示右下角首页点云停靠件 */
+html.tt-faq-mode #hero-clock-canvas { opacity: 0 !important; pointer-events: none !important; }
+html.tt-faq-mode .tt-backtop { display: none !important; }
+
 
 
 

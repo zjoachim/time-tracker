@@ -5,11 +5,11 @@ title: Time Tracker
 hero:
   name: Time Tracker
   text: Windows程序使用时间追踪器
-  tagline: 解压即用，9 个页面，常驻内存约 50MB
+  tagline: Rust 原生 · 9 个页面 · 常驻内存约 7MB
   actions:
     - theme: brand
       text: 下载（Windows 10/11）
-      link: AppTimer-v3.zip
+      link: TimeTracker-v4.zip
     - theme: alt
       text: 使用指南
       link: /guide
@@ -69,7 +69,7 @@ hero:
     <div class="tt-wrap" data-fig="FIG. 02 · FEATURE MATRIX / 06 CHANNELS">
       <p class="tt-kicker">FEATURES</p>
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
-      <p class="tt-lead tt-rv-auto">9 个页面、事件驱动采集、SQLite 本地存储。不联网、不登录、不上传，数据只写进你的硬盘。</p>
+      <p class="tt-lead tt-rv-auto">Rust 原生重写：9 个页面、事件驱动采集、SQLite 本地存储。不联网、不登录、不上传，数据只写进你的硬盘。</p>
       <div class="tt-bento">
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
@@ -93,7 +93,7 @@ hero:
             <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.25" ry="2.9"/><path d="M4.75 5.5v6.2c0 1.6 3.25 2.9 7.25 2.9s7.25-1.3 7.25-2.9V5.5"/><path d="M4.75 11.7v6.2c0 1.6 3.25 2.9 7.25 2.9s7.25-1.3 7.25-2.9v-6.2"/><ellipse cx="12" cy="5.5" rx="2.6" ry=".95"/><circle cx="7" cy="12" r=".55" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r=".55" fill="currentColor" stroke="none"/><path d="M21.5 9.5h1.25M21.5 13.5h1.25M21.5 17.5h1.25"/></svg></span>
             <h3>本地 SQLite</h3>
           </div>
-          <p>应用、天、小时三张表存在 <code>v3.db</code>；数据只在本机，导出 PDF 报告也不经过任何服务器。</p>
+          <p>应用、天、小时三张表存在 <code>time-tracker.db</code>；数据只在本机，导出 PDF 报告也不经过任何服务器。</p>
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
@@ -114,39 +114,40 @@ hero:
             <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="7" height="12"/><rect x="14" y="6" width="7" height="12"/><path d="M10 12h4M12.2 10.1 14.1 12l-1.9 1.9"/><path d="M5.4 8.6h2.2M5.4 15.4h2.2M16.4 8.6h2.2M16.4 15.4h2.2"/><path d="M7.5 3.25h9M1 9.5v5M23 9.5v5"/></svg></span>
             <h3>数据位置可搬</h3>
           </div>
-          <p>数据目录能改到任意位置，迁移时复制并逐文件校验；也能一键导入旧版 JSON，重复导入不会翻倍。</p>
+          <p>数据目录能改到任意位置，迁移时复制并逐文件校验；首次启动会自动接续 v2 / v3 的旧数据，无需手动搬运。</p>
         </article>
       </div>
     </div>
   </section>
 
   <section class="tt-section tt-metrics-section tt-panel" id="numbers">
-    <div class="tt-kinetic" aria-hidden="true"><div class="tt-kinetic-track"><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span></div></div>
+    <div class="tt-kinetic" aria-hidden="true"><div class="tt-kinetic-track"><span>6.6 MB · RUST NATIVE · 50 MB · PYTHON ERA · 9 PAGES · LOCAL FIRST · </span><span>6.6 MB · RUST NATIVE · 50 MB · PYTHON ERA · 9 PAGES · LOCAL FIRST · </span></div></div>
     <div class="tt-wrap" data-fig="FIG. 03 · TELEMETRY / 04 READOUTS">
       <p class="tt-kicker">NUMBERS</p>
-      <h2 class="tt-h2 tt-rv-auto">50MB 的原生窗口，比上一代轻 7 倍</h2>
-      <p class="tt-lead tt-rv-auto">界面由 Python 直接绘制，不再背一个浏览器内核。</p>
+      <h2 class="tt-h2 tt-rv-auto">7MB 的 Rust 原生窗口，比上一代再轻约 7 倍</h2>
+      <p class="tt-lead tt-rv-auto">v4 用 Rust 直接驱动 Win32 GDI：没有 Python 运行时，没有浏览器内核，5MB 单文件。</p>
       <div class="tt-metrics">
         <div class="tt-metric tt-rv-auto">
-          <div class="tt-metric-val"><span class="tt-num" data-count="50">50</span><em>MB</em></div>
-          <p>常驻内存</p><small>v3 实测约 50MB</small>
+          <div class="tt-metric-val"><span class="tt-num" data-count="7">7</span><em>MB</em></div>
+          <p>v4 常驻内存</p><small>私有工作集实测约 6.6MB</small>
         </div>
         <div class="tt-metric tt-rv-auto">
-          <div class="tt-metric-val"><span class="tt-num" data-count="360">360</span><em>MB</em></div>
-          <p>上一代 v2</p><small>WebView2 子进程</small>
+          <div class="tt-metric-val"><span class="tt-num" data-count="50">50</span><em>MB</em></div>
+          <p>上一代 v3</p><small>Python + Pillow 自绘</small>
         </div>
         <div class="tt-metric tt-rv-auto">
           <div class="tt-metric-val"><span class="tt-num" data-count="9">9</span><em>页</em></div>
           <p>功能页面</p><small>一个窗口全部切换</small>
         </div>
         <div class="tt-metric tt-rv-auto">
-          <div class="tt-metric-val"><span class="tt-num" data-count="31">31</span><em>MB</em></div>
-          <p>安装包</p><small>解压即用，不写注册表</small>
+          <div class="tt-metric-val"><span class="tt-num" data-count="5">5</span><em>MB</em></div>
+          <p>单文件体积</p><small>免运行时，解压即用</small>
         </div>
       </div>
-      <div class="tt-mem-bars tt-rv-auto" aria-label="常驻内存对比：Time Tracker v3 约 50MB，上一代 v2 约 360MB">
-        <div class="tt-mem-row"><span class="tt-mem-name">Time Tracker v3</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:13.9%"></i></span><b class="tt-mem-val">50 MB</b></div>
-        <div class="tt-mem-row"><span class="tt-mem-name">上一代 v2</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:100%"></i></span><b class="tt-mem-val">360 MB</b></div>
+      <div class="tt-mem-bars tt-rv-auto" aria-label="常驻内存对比：Time Tracker v4 约 6.6MB，上一代 v3 约 50MB，更早的 v2 约 360MB">
+        <div class="tt-mem-row"><span class="tt-mem-name">Time Tracker v4</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:1.8%"></i></span><b class="tt-mem-val">6.6 MB</b></div>
+        <div class="tt-mem-row"><span class="tt-mem-name">上一代 v3</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:13.9%"></i></span><b class="tt-mem-val">50 MB</b></div>
+        <div class="tt-mem-row"><span class="tt-mem-name">更早的 v2</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:100%"></i></span><b class="tt-mem-val">360 MB</b></div>
       </div>
     </div>
   </section>
@@ -156,8 +157,8 @@ hero:
       <div class="tt-show-head">
         <div class="tt-show-intro">
           <p class="tt-kicker">SCREENS</p>
-          <h2 class="tt-h2 tt-rv-auto">原生窗口，深色自绘</h2>
-          <p class="tt-lead tt-rv-auto">九个页面共用一套设计令牌。3D 展台自动巡展，也可以点左侧页面名、左右拖拽或按方向键切换。截图均为示例数据实机渲染。</p>
+          <h2 class="tt-h2 tt-rv-auto">Rust 原生，自绘九页</h2>
+          <p class="tt-lead tt-rv-auto">九个页面共用一套设计令牌，自绘于 Win32 GDI 画布；顶栏还可切到全屏翻页时钟。3D 展台自动巡展，也可以点左侧页面名、拖拽或按方向键切换。截图均为 v4 示例数据实机渲染。</p>
         </div>
         <div class="tt-show-meta" aria-hidden="true"><span class="tt-show-count"><b id="tt-show-current">01</b><i>/ 09</i></span><span class="tt-show-name" id="tt-show-name">概览</span></div>
       </div>
@@ -199,22 +200,22 @@ hero:
         <h2 class="tt-h2">下载 Time Tracker</h2>
         <p class="tt-lead">Windows 10 / 11 · 解压即用 · 不联网 · 不写注册表（除可选的开机自启）</p>
         <div class="tt-download-actions">
-          <a class="tt-dl-btn" href="AppTimer-v3.zip" title="AppTimer-v3.zip · 30.7 MB">
+          <a class="tt-dl-btn" href="TimeTracker-v4.zip" title="TimeTracker-v4.zip · 2.3 MB">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19.5h14"/></svg>
-            <span>下载 AppTimer-v3.zip</span>
-            <em>30.7 MB</em>
+            <span>下载 TimeTracker-v4.zip</span>
+            <em>2.3 MB</em>
           </a>
           <a class="tt-dl-alt" href="https://github.com/zjoachim/time-tracker/releases" target="_blank" rel="noreferrer">GitHub Releases ↗</a>
         </div>
         <dl class="tt-dl-meta">
-          <div><dt>文件</dt><dd>AppTimer-v3.zip（30.7 MB）</dd></div>
-          <div><dt>内含</dt><dd>AppTimer-v3.exe（31 MB 单文件）</dd></div>
-          <div><dt>SHA-256</dt><dd><code class="tt-sha">9C4CE5D9EF454E1808AA2430962AB0D6A7BA76A502EE3D34C03864510E9B0FBF</code><button class="tt-copy" type="button" data-copy="9C4CE5D9EF454E1808AA2430962AB0D6A7BA76A502EE3D34C03864510E9B0FBF">复制</button></dd></div>
+          <div><dt>文件</dt><dd>TimeTracker-v4.zip（2.3 MB）</dd></div>
+          <div><dt>内含</dt><dd>time-tracker.exe（5.1 MB 单文件）</dd></div>
+          <div><dt>SHA-256</dt><dd><code class="tt-sha">6E02D5F8330F42C6A3F2F428D3269E1749063C769621CDAEA929A0FE8CE53A67</code><button class="tt-copy" type="button" data-copy="6E02D5F8330F42C6A3F2F428D3269E1749063C769621CDAEA929A0FE8CE53A67">复制</button></dd></div>
         </dl>
-        <p class="tt-dl-note">没有代码签名，所以以 zip 分发避免浏览器拦截；解开就是可执行文件。</p>
+        <p class="tt-dl-note">v4 是 Rust 编译的原生可执行文件，无需安装 Python / WebView2。没有代码签名，所以以 zip 分发避免浏览器拦截；解开就是可执行文件。</p>
       </div>
       <footer class="tt-deck-footer">
-        <div class="tt-livebar"><span>Time Tracker <b>v3.0.1</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span></div>
+        <div class="tt-livebar"><span>Time Tracker <b>v4.0</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span></div>
         <p class="tt-deck-copy">Windows 程序使用时间追踪器 · 个人非商业免费使用</p>
       </footer>
     </div>

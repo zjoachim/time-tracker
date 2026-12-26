@@ -1,32 +1,36 @@
 # 源代码
 
-Time Tracker 用 Python 3.14 同时写界面和采集，没有前端构建链：窗口是原生的，界面由 Pillow 画好后贴到 tkinter 画布上。
+当前发布 **v4** 用 Rust 重写：原生窗口由 Win32 GDI 直接绘制，采集、SQLite、托盘与自绘界面都在同一个约 5MB 的可执行文件里，不再依赖 Python、Pillow、PyInstaller 或 WebView2。源码位于仓库的 [v4 目录](https://github.com/zjoachim/time-tracker/tree/main/v4)。
 
-<div class="tt-src-specs" role="list" aria-label="技术规格速览">
-  <div class="tt-spec" role="listitem"><span>LANGUAGE</span><strong>Python 3.14</strong><small>界面与采集同一种语言</small></div>
-  <div class="tt-spec" role="listitem"><span>INTERFACE</span><strong>Tkinter × Pillow</strong><small>原生窗口，无前端构建链</small></div>
-  <div class="tt-spec" role="listitem"><span>STORAGE</span><strong>SQLite · WAL</strong><small>数据只保存在本机</small></div>
-  <div class="tt-spec" role="listitem"><span>RELEASE</span><strong>PyInstaller</strong><small>目录版 / 单文件 exe</small></div>
+<div class="tt-src-specs" role="list" aria-label="v4 技术规格速览">
+  <div class="tt-spec" role="listitem"><span>LANGUAGE</span><strong>Rust · edition 2024</strong><small>原生编译，无解释器运行时</small></div>
+  <div class="tt-spec" role="listitem"><span>INTERFACE</span><strong>Win32 GDI</strong><small>900×680 自绘画布，无 WebView</small></div>
+  <div class="tt-spec" role="listitem"><span>STORAGE</span><strong>SQLite · WAL</strong><small>rusqlite bundled，数据只在本地</small></div>
+  <div class="tt-spec" role="listitem"><span>RELEASE</span><strong>Cargo · 单文件 exe</strong><small>约 5.1MB，无需首次解包</small></div>
 </div>
 
-<nav class="tt-src-index" aria-label="本页索引">
-  <a href="#reader"><span>01</span>源码浏览器</a>
-  <a href="#modules"><span>02</span>目录结构</a>
-  <a href="#rendering"><span>03</span>界面怎么画</a>
-  <a href="#collection"><span>04</span>采集怎么算</a>
-  <a href="#storage"><span>05</span>数据</a>
-  <a href="#packaging"><span>06</span>打包</a>
-  <a href="#legacy"><span>07</span>上一代</a>
+v4 的源码按职责分成二十余个模块：`src/win.rs` 处理 Win32 窗口、前台检测与输入；`collector.rs` 与 `supervisor.rs` 负责事件采集、自愈与同步落库；`pages.rs`、`render.rs`、`ui.rs`、`anim.rs` 组成自绘界面与动效；`db.rs`、`legacy.rs` 管理 SQLite 与旧数据迁移；`flipclock.rs` 实现全屏翻页时钟；`tray.rs`、`icons.rs`、`theme.rs`、`pdf.rs` 补齐托盘、图标、主题与报表。
+
+> **档案说明**：v4 仍在收尾，以下保留上一代 v3（Python + Pillow + tkinter）的完整源码阅览室与构造记录，作为可对照的历史档案；它不是 v4 的实现。v4 的目录结构、单测与验收记录见仓库 [docs](https://github.com/zjoachim/time-tracker/tree/main/docs) 与 [v4/README](https://github.com/zjoachim/time-tracker/tree/main/v4)。
+
+<nav class="tt-src-index" aria-label="v3 源码档案索引">
+  <a href="#reader"><span>01</span>v3 源码阅览室</a>
+  <a href="#modules"><span>02</span>v3 目录结构</a>
+  <a href="#rendering"><span>03</span>v3 界面怎么画</a>
+  <a href="#collection"><span>04</span>v3 采集怎么算</a>
+  <a href="#storage"><span>05</span>v3 数据</a>
+  <a href="#packaging"><span>06</span>v3 打包</a>
+  <a href="#legacy"><span>07</span>更早的 v2</a>
   <a href="#license"><span>08</span>许可证</a>
 </nav>
 
-## 源码浏览器 {#reader}
+## v3 源码阅览室 {#reader}
 
-下面不是节选。左侧按目录选择文件，右侧显示该文件的完整源码；支持筛选、键盘切换、复制当前文件与打开原文件。全部为 v3 公开发布版本的实际文件，只读浏览。
+上一代的完整档案，不是节选。左侧按目录选择文件，右侧显示该文件的完整源码；支持筛选、键盘切换、复制当前文件与打开原文件。全部为 v3 公开发布版本的实际文件，只读浏览。
 
 <div id="tt-src-browser" class="tt-src-browser" data-state="loading"><div class="tt-sb-loading"><span>正在装载源文件索引…</span></div></div>
 
-## 目录结构 {#modules}
+## v3 目录结构 {#modules}
 
 <div class="tt-src-map" role="list" aria-label="v3 目录结构">
   <article class="tt-map-card tt-map-main" role="listitem">
@@ -92,7 +96,7 @@ Time Tracker 用 Python 3.14 同时写界面和采集，没有前端构建链：
   </div>
 </div>
 
-## 界面怎么画 {#rendering}
+## v3 界面怎么画 {#rendering}
 
 <div class="tt-src-pipe" role="list" aria-label="一帧的绘制流程">
   <div class="tt-pipe-step" role="listitem"><span class="tt-pipe-no">01</span><strong>超采样画形状</strong><p><code>Frame</code> 先在放大的画布上画形状。</p></div>
@@ -115,7 +119,7 @@ def finish(self):
         ...
 ```
 
-## 采集怎么算 {#collection}
+## v3 采集怎么算 {#collection}
 
 前台切换走系统事件，不轮询窗口：
 
@@ -137,7 +141,7 @@ self._hook = user32.SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGR
   <p>回到窗口后按秒累加，应用切换、退出时强制落盘，平时缓冲 <strong>5 秒</strong>一写。</p>
 </div>
 
-## 数据 {#storage}
+## v3 数据 {#storage}
 
 <div class="tt-src-ledger">
   <div class="tt-ledger-top">
@@ -158,7 +162,7 @@ self._hook = user32.SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGR
   </div>
 </div>
 
-## 打包 {#packaging}
+## v3 打包 {#packaging}
 
 <p class="tt-src-codecap"><span>v3/build.bat</span><span>目录版与单文件版</span></p>
 
@@ -173,7 +177,7 @@ py -3.14 -m PyInstaller v3\AppTimer.spec --noconfirm \
   <div><span>签名状态</span><strong>未签名 · 走压缩包分发</strong><p>exe 没有代码签名，网页直接下发会被浏览器拦截；压缩包不会触发。</p></div>
 </div>
 
-## 上一代 {#legacy}
+## 更早的 v2 {#legacy}
 
 <div class="tt-src-legacy">
   <span class="tt-legacy-tag">ARCHIVE / V2</span>
