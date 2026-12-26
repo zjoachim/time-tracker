@@ -19,7 +19,7 @@ html { scroll-behavior: smooth; }
 .VPNavBarSearch { display: none !important; }
 .VPNavBarAppearance { display: none !important; }
 
-.VPContent { transition: opacity 0.25s ease; }
+.VPContent { transition: none !important; }
 
 .vp-doc { max-width: none !important; }
 .vp-doc h1 { font-weight: 300; letter-spacing: 0.04em; }
@@ -535,11 +535,29 @@ body::after {
 #tt-progress.is-on { opacity: 1; }
 
 /* ── 路由切换幕布 ── */
-#tt-veil { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: #08080d; transform: translateY(-101%); transition: transform .34s cubic-bezier(.65,0,.35,1); }
-#tt-veil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); opacity: .85; }
-#tt-veil.is-cover { transform: translateY(0); }
-#tt-veil.is-reveal { transform: translateY(101%); }
-@media (prefers-reduced-motion: reduce) { #tt-veil { display: none; } }
+/* ── 跨页幕布：瞬间盖满 → 整屏标题字卡 → 自下而上揭开（不做任何 opacity 淡入淡出） ── */
+#tt-veil { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; background: #08080d; clip-path: inset(0 0 100% 0); transition: clip-path .66s cubic-bezier(.76,0,.24,1); will-change: clip-path; }
+#tt-veil::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 42%, rgba(255,255,255,.08), transparent 70%), repeating-linear-gradient(90deg, transparent 0 119px, rgba(255,255,255,.04) 120px); }
+#tt-veil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); box-shadow: 0 0 20px rgba(255,255,255,.5); opacity: .9; }
+#tt-veil.is-cover { clip-path: inset(0 0 0 0); }
+#tt-veil.is-reveal { clip-path: inset(0 0 100% 0); }
+.tt-veil-bg { position: absolute; left: 0; top: 50%; display: flex; width: max-content; white-space: nowrap; pointer-events: none; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: clamp(150px, 19vw, 310px); line-height: .8; letter-spacing: -.055em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.115); animation: tt-veil-marquee 26s linear infinite; will-change: transform; }
+.tt-veil-bg span { flex: none; }
+@keyframes tt-veil-marquee { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(-50%, -50%, 0); } }
+.tt-veil-inner { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(1120px, 86vw); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; color: #fff; transform: translate(-50%, -50%); }
+#tt-veil.is-cover .tt-veil-inner { animation: tt-veil-in .5s cubic-bezier(.16,1,.3,1) both; }
+#tt-veil.is-reveal .tt-veil-inner { animation: tt-veil-out .6s cubic-bezier(.76,0,.24,1) both; }
+@keyframes tt-veil-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 46px)) skewY(2.6deg); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes tt-veil-out { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(-50%, calc(-50% - 56px)); } }
+.tt-veil-meta { display: flex; align-items: center; gap: 14px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; letter-spacing: .2em; color: rgba(255,255,255,.56); }
+.tt-veil-no { color: #fff; font-size: 13px; letter-spacing: .08em; }
+.tt-veil-meta-line { width: 56px; height: 1px; background: rgba(255,255,255,.38); }
+.tt-veil-title { font-family: 'Space Grotesk', 'Microsoft YaHei', 'PingFang SC', sans-serif; font-size: clamp(58px, 8.8vw, 136px); font-weight: 600; line-height: 1; letter-spacing: -.05em; color: #fff; text-shadow: 0 0 70px rgba(255,255,255,.16); }
+.tt-veil-rule { width: min(100%, 760px); height: 2px; margin-top: 4px; background: rgba(255,255,255,.13); overflow: hidden; }
+.tt-veil-rule i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #fff, rgba(255,255,255,.18)); transform: scaleX(0); transform-origin: left center; }
+#tt-veil.is-cover .tt-veil-rule i { animation: tt-veil-rule .7s cubic-bezier(.16,1,.3,1) .04s both; }
+@keyframes tt-veil-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { #tt-veil { display: none !important; } }
 
 /* ── 移动端轻量点阵时钟 ── */
 #tt-mobile-hero { display: none; }
@@ -775,4 +793,70 @@ html.tt-deck-on .tt-deck-footer { display: flex; flex-direction: column; align-i
   .tt-show-progress { display: none; }
   .tt-card { transform: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   第五批：张力强化 —— 镜头纵深 / 巨型字带 / 粗重标题 / 切入式转场
+   ══════════════════════════════════════════════════════════════ */
+
+/* 文档页入场：质量不透明度始终为 1，只做位移/微缩，避免任何“闪一下” */
+.vp-doc.tt-doc-enter { animation: tt-doc-enter .94s cubic-bezier(.16,1,.3,1) both; }
+@keyframes tt-doc-enter { from { transform: translate3d(0, 38px, 0) scale(.986); filter: blur(4px); } to { transform: none; filter: blur(0); } }
+
+/* 首页 hero：底部巨型描边字带缓慢横移 + 更强烈的错峰入场（拉远→压近） */
+.VPHome .VPHero { position: relative; }
+.VPHome .VPHero > .container { position: relative; z-index: 2; }
+.tt-hero-ghost { position: absolute; left: calc(-1 * 67vw); bottom: -1.4vh; width: 100vw; z-index: 0; overflow: hidden; pointer-events: none; transform: skewY(-2.2deg); transform-origin: left bottom; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); }
+.tt-hero-ghost-track { display: flex; width: max-content; white-space: nowrap; animation: tt-hero-ghost-move 27s linear infinite; will-change: transform; }
+.tt-hero-ghost-track span { flex: none; padding-right: .22em; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: clamp(120px, 17vw, 310px); line-height: .78; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.085); }
+@keyframes tt-hero-ghost-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@media (max-width: 768px) {
+  .tt-hero-ghost { left: 0; bottom: -1vh; }
+  .tt-hero-ghost-track span { font-size: clamp(88px, 24vw, 190px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .VPHome .VPHero .main .heading .name { animation-name: tt-hero-name-in; animation-duration: .96s; animation-timing-function: cubic-bezier(.16,1,.3,1); animation-delay: .04s; }
+  .VPHome .VPHero .main .heading .text,
+  .VPHome .VPHero .main .tagline,
+  .VPHome .VPHero .main .actions .action { animation-name: tt-hero-rise-tension; animation-duration: .9s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+  .VPHome .VPHero .main .heading .text { animation-delay: .12s; }
+  .VPHome .VPHero .main .tagline { animation-delay: .23s; }
+  .VPHome .VPHero .main .actions .action:nth-child(1) { animation-delay: .31s; }
+  .VPHome .VPHero .main .actions .action:nth-child(2) { animation-delay: .39s; }
+  .VPHome .VPHero .main .actions .action:nth-child(3) { animation-delay: .47s; }
+}
+@keyframes tt-hero-name-in {
+  0% { opacity: 0; transform: translate3d(0, 50px, 0) scale(.9) skewY(4deg); filter: blur(10px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes tt-hero-rise-tension {
+  0% { opacity: 0; transform: translate3d(0, 46px, 0) skewY(3deg); filter: blur(6px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* 首页各屏：滚动途中的镜头纵深（静止在整屏时变量归零，不影响一屏一整幅） */
+html.tt-deck-on .tt-panel .tt-wrap { --tt-ty: 0px; --tt-sc: 1; --tt-rx: 0deg; --tt-op: 1; transform: perspective(1200px) translate3d(0, var(--tt-ty), 0) scale(var(--tt-sc)) rotateX(var(--tt-rx)); transform-origin: 50% 42%; opacity: var(--tt-op); will-change: transform, opacity; }
+
+/* 更强的标题重量与对比 */
+.tt-panel .tt-h2 { font-weight: 600; letter-spacing: -.038em; }
+.tt-panel .tt-lead { color: rgba(255,255,255,.72); }
+.tt-download-card .tt-h2 { font-size: clamp(40px, 4.8vw, 72px); font-weight: 600; letter-spacing: -.05em; }
+.tt-card:hover { translate: 0 -6px; border-color: rgba(255,255,255,.32); box-shadow: 0 34px 72px -34px rgba(0,0,0,.96), 0 0 44px -26px rgba(255,255,255,.28); }
+
+/* 各屏右下角的超大描边序号：低对比、只做尺度背景（下载区用 ::after，避开光束的 ::before） */
+.tt-panel[data-no] { overflow: hidden; }
+.tt-panel[data-no]::after { content: attr(data-no); position: absolute; right: clamp(-58px, 0.4vw, 18px); bottom: -0.135em; z-index: 0; pointer-events: none; -webkit-user-select: none; user-select: none; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: clamp(210px, 24vw, 390px); line-height: .7; letter-spacing: -.095em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.078); }
+
+@media (min-width: 1100px) and (max-height: 760px) {
+  html.tt-deck-on .tt-scroll-cue { top: calc(100% + 12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-doc.tt-doc-enter { animation: none; transform: none; filter: none; }
+  .tt-hero-ghost-track { animation: none; }
+  .tt-hero-ghost { opacity: .6; }
+  html.tt-deck-on .tt-panel .tt-wrap { transform: none; opacity: 1; }
+}
+
 

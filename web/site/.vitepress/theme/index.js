@@ -75,27 +75,20 @@ export default {
 
     function pathOnly(v) { return String(v || '').split('#')[0].split('?')[0] }
 
-    // 页面切换过渡：只用 opacity —— 祖先一旦带 transform，fixed 的右侧目录会跟着内容滚走
+    // 页面切换过渡：不再让 .VPContent 变透明再淡入（那会先黑一下再亮，视觉上就是闪烁）。
+    // 跨页瞬间用整屏字幕盖满，待新页面 DOM 就绪后整幅向上揭开；页面本身始终保持 opacity:1。
     router.onBeforeRouteChange = (to, from) => {
-      const el = document.querySelector('.VPContent')
-      if (el) { el.style.opacity = '0'; el.style.transition = 'none' }
-      // 同页锚点不盖幕布；跨页时用黑白幕布扫过
       const same = typeof to === 'string' && typeof from === 'string' && pathOnly(to) === pathOnly(from)
-      if (!same) veilCover()
+      if (!same) veilCover(to)
     }
     router.onAfterRouteChanged = () => {
-      const el = document.querySelector('.VPContent')
-      if (el) {
-        requestAnimationFrame(() => {
-          el.style.transition = 'opacity 0.25s ease'
-          el.style.opacity = '1'
-        })
-      }
       if (!isHome()) {
         document.documentElement.style.overflow = ''
         document.body.style.overflow = ''
+        const doc = document.querySelector('.vp-doc')
+        if (doc) { doc.classList.remove('tt-doc-enter'); void doc.offsetWidth; doc.classList.add('tt-doc-enter') }
       }
-      // 等 Vue 把新页面 DOM 换好再判断首页 / 量目录
+      // 等 Vue 把新页面 DOM 换好再判断首页 / 量目录；幕布在最上层，标题内容已在透明层下完成渲染
       requestAnimationFrame(() => {
         syncHero()
         initTocMarker()

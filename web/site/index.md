@@ -93,7 +93,7 @@ hero:
 
 <div class="tt-home-content">
 
-  <section class="tt-section tt-panel" id="features">
+  <section class="tt-section tt-panel" id="features" data-no="02">
     <div class="tt-wrap">
       <p class="tt-kicker">FEATURES</p>
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
@@ -179,7 +179,7 @@ hero:
     </div>
   </section>
 
-  <section class="tt-section tt-showcase-section tt-panel" id="screens">
+  <section class="tt-section tt-showcase-section tt-panel" id="screens" data-no="04">
     <div class="tt-wrap">
       <div class="tt-show-head">
         <div class="tt-show-intro">
@@ -219,7 +219,7 @@ hero:
     </div>
   </section>
 
-  <section class="tt-section tt-download-section tt-panel" id="download">
+  <section class="tt-section tt-download-section tt-panel" id="download" data-no="05">
     <div class="tt-wrap">
       <div class="tt-download-card tt-rv-auto">
         <div class="tt-download-glow" aria-hidden="true"></div>

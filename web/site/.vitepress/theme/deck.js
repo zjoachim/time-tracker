@@ -176,18 +176,42 @@ function onDeckKey(e) {
   keyUnlockTimer = setTimeout(() => { keyLocked = false }, 820)
 }
 
+// 滚动途中的镜头纵深：当前屏静止时完全复位（一屏一整幅）；上下屏在过渡瞬间带透视、缩放、位移与退场暗化，
+// 让整屏切换像镜头推进而不是普通滚动。
+function updatePanelDepth() {
+  const vh = window.innerHeight || 1
+  panels.forEach((p, i) => {
+    if (i === 0) return
+    const w = p.el.querySelector('.tt-wrap')
+    if (!w) return
+    const d = Math.max(-1.2, Math.min(1.2, p.el.getBoundingClientRect().top / vh))
+    w.style.setProperty('--tt-ty', (d * 108).toFixed(2) + 'px')
+    w.style.setProperty('--tt-sc', (1 - Math.abs(d) * 0.078).toFixed(4))
+    w.style.setProperty('--tt-rx', (-d * 5.2).toFixed(2) + 'deg')
+    w.style.setProperty('--tt-op', Math.max(0.22, 1 - Math.abs(d) * 0.62).toFixed(3))
+  })
+}
+function resetPanelDepth() {
+  panels.forEach((p) => {
+    if (!p.el) return
+    const w = p.el.querySelector('.tt-wrap')
+    if (!w) return
+    w.style.removeProperty('--tt-ty'); w.style.removeProperty('--tt-sc'); w.style.removeProperty('--tt-rx'); w.style.removeProperty('--tt-op')
+  })
+}
+
 function onDeckScroll() {
   if (!homeOn || !deckOn || scrollRaf) return
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0
     if (!deckOn) return
-    const y = window.scrollY || 0
     let best = 0
     let bd = Infinity
     panels.forEach((p, i) => {
       const d = Math.abs(p.el.getBoundingClientRect().top)
       if (d < bd) { bd = d; best = i }
     })
+    updatePanelDepth()
     setActivePanel(best)
   })
 }
@@ -217,6 +241,7 @@ function syncDeckMode() {
     window.removeEventListener('keydown', onDeckKey)
     clearTimeout(wheelUnlockTimer); clearTimeout(wheelResetTimer); clearTimeout(keyUnlockTimer)
     wheelLocked = false; wheelAccum = 0; keyLocked = false
+    resetPanelDepth()
     panels.forEach((p) => p.el.classList.remove('is-active'))
     activePanel = -1
     railButtons.forEach((b) => b.classList.remove('is-active'))
@@ -234,6 +259,7 @@ function teardownDeck() {
   if (onResizeBound) window.removeEventListener('resize', onResizeBound)
   if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0 }
   document.documentElement.classList.remove('tt-deck-on')
+  resetPanelDepth()
   panels.forEach((p) => p.el.classList.remove('is-active'))
   panels = []
   if (rail && rail.parentNode) rail.parentNode.removeChild(rail)

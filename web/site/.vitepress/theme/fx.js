@@ -132,8 +132,8 @@ function onPointerFeatures(e) {
     if (cr.width && cr.height) {
       const nx = (e.clientX - cr.left) / cr.width - 0.5
       const ny = (e.clientY - cr.top) / cr.height - 0.5
-      card.style.setProperty('--tt-rx', (-ny * 9).toFixed(2) + 'deg')
-      card.style.setProperty('--tt-ry', (nx * 12).toFixed(2) + 'deg')
+      card.style.setProperty('--tt-rx', (-ny * 11).toFixed(2) + 'deg')
+      card.style.setProperty('--tt-ry', (nx * 15).toFixed(2) + 'deg')
       card.classList.add('is-tilting')
     }
   }
@@ -585,33 +585,71 @@ function ensureScrollCue() {
   main.appendChild(a)
 }
 
-// ───────────────────────── 11. 路由切换幕布 ─────────────────────────
-let veil = null, veilTimer = 0
+// 首屏底部的巨型描边字带：给点云 + 文案增加一层缓慢横移的尺度对比
+function ensureHeroGhost() {
+  const hero = document.querySelector('.VPHome .VPHero')
+  if (!hero || hero.querySelector('.tt-hero-ghost')) return
+  const g = document.createElement('div')
+  g.className = 'tt-hero-ghost'
+  g.setAttribute('aria-hidden', 'true')
+  g.innerHTML = '<div class="tt-hero-ghost-track"><span>TIME TRACKER — TIME TRACKER — TIME TRACKER — </span><span>TIME TRACKER — TIME TRACKER — TIME TRACKER — </span></div>'
+  hero.insertBefore(g, hero.firstChild)
+}
+
+// ───────────────────────── 11. 路由切换幕布（整屏标题卡 + 向上揭开） ─────────────────────────
+let veil = null, veilTimer = 0, veilShownAt = 0
+function veilInfo(to) {
+  const raw = String(to || '').split('#')[0].split('?')[0]
+  const p = raw.endsWith('.html') ? raw.slice(0, -5) : raw
+  const segs = p.split('/').filter(Boolean)
+  const last = segs.length ? segs[segs.length - 1] : ''
+  if (last === 'guide') return { no: '01', label: 'GUIDE', title: '使用指南' }
+  if (last === 'faq') return { no: '02', label: 'FAQ', title: '常见问题' }
+  if (last === 'changelog') return { no: '03', label: 'CHANGELOG', title: '更新日志' }
+  if (last === 'source') return { no: '04', label: 'SOURCE', title: '源代码' }
+  return { no: '00', label: 'HOME', title: 'Time Tracker' }
+}
 function ensureVeil() {
   if (veil || typeof document === 'undefined') return
   veil = document.createElement('div')
   veil.id = 'tt-veil'
   veil.setAttribute('aria-hidden', 'true')
+  veil.innerHTML = '<div class="tt-veil-bg" aria-hidden="true"><span>TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;</span><span>TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;TIME TRACKER&nbsp;·&nbsp;</span></div><div class="tt-veil-inner"><div class="tt-veil-meta"><span class="tt-veil-no">00</span><span class="tt-veil-meta-line"></span><span class="tt-veil-label">HOME</span></div><div class="tt-veil-title">Time Tracker</div><div class="tt-veil-rule"><i></i></div></div>'
   document.body.appendChild(veil)
 }
-export function veilCover() {
+// 切换页面瞬间直接用整屏字幕盖住（不做半透明淡入淡出，所以不会闪）；新页面就绪后整幅向上揭开。
+export function veilCover(to) {
   ensureVeil()
   if (!veil || isReduced()) return
   clearTimeout(veilTimer)
+  const info = veilInfo(to)
+  const no = veil.querySelector('.tt-veil-no'), label = veil.querySelector('.tt-veil-label'), title = veil.querySelector('.tt-veil-title')
+  if (no) no.textContent = info.no
+  if (label) label.textContent = info.label
+  if (title) title.textContent = info.title
+  veilShownAt = performance.now()
+  veil.style.transition = 'none'
   veil.classList.remove('is-reveal')
   veil.classList.add('is-cover')
+  void veil.offsetWidth
+  veil.style.transition = ''
 }
 export function veilReveal() {
   if (!veil || isReduced()) return
-  veil.classList.add('is-reveal')
   clearTimeout(veilTimer)
+  const wait = Math.max(80, 250 - (performance.now() - veilShownAt))
   veilTimer = setTimeout(function () {
     if (!veil) return
-    veil.style.transition = 'none'
-    veil.classList.remove('is-cover', 'is-reveal')
-    void veil.offsetWidth
-    veil.style.transition = ''
-  }, 420)
+    veil.classList.remove('is-cover')
+    veil.classList.add('is-reveal')
+    veilTimer = setTimeout(function () {
+      if (!veil) return
+      veil.style.transition = 'none'
+      veil.classList.remove('is-cover', 'is-reveal')
+      void veil.offsetWidth
+      veil.style.transition = ''
+    }, 680)
+  }, wait)
 }
 
 // ───────────────────────── 12. 404 粒子 ─────────────────────────
@@ -883,6 +921,7 @@ export function refreshFx(isHomeArg) {
     syncHomeVisuals()
     scheduleHomeFx()
     ensureScrollCue()
+    ensureHeroGhost()
     refreshDeck(true)
   } else {
     stopHeroSparkles(); stopMobileHero()
