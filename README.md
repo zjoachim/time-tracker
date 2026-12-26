@@ -9,16 +9,32 @@
 
 ---
 
-## 三个版本 · Three versions
+## 四个版本 · Four versions
 
 | 目录 / Folder | 技术栈 / Stack | 说明 / Notes |
 |---|---|---|
 | `v1/` | Python + Tkinter（单文件） | 最早的原型，单文件 Tkinter app，已归档 |
 | `v2/` | Python + pywebview + Vue 3 + Tailwind + ECharts | 网页技术栈重写；`v2/frontend` 是前端源码，`v2/app` 是可打包的完整应用 |
-| `v3/` | Python + Tkinter 单画布 + SQLite | **现役版本**，见下 |
+| `v3/` | Python + Tkinter 单画布 + SQLite | 上一代桌面版，保留归档 |
+| `v4/` | Rust + Win32 GDI + SQLite（静态 CRT） | **当前主版本**，单文件原生 exe，见下 |
 
-仓库只包含这三个版本目录；网站、素材和构建中间产物不在此仓库内。
-The repository only tracks the three app versions — the website, media assets and build artefacts are kept elsewhere.
+各版本目录保留各自的源码与工具；构建中间产物不入库。
+The repository tracks all four app generations; build intermediates are kept out of Git.
+
+---
+
+## v4 功能 · Features
+
+- **原生 Windows 桌面版**：Rust 编写，自定义 Win32 GDI 渲染，无 WebView / Python / .NET 运行时依赖；静态链接 CRT，不要求系统预装 VC++ Redistributable
+- **9 个页面**：概览、累计、图表、时段、趋势、分类、历史、番茄钟、设置；支持方向性切页、图表平滑变形、实时数字滚动与历史日接续
+- **翻页时钟**：原生全屏翻页时钟，进入全屏自动按缓冲区预算调节内部渲染比例，支持 Esc 退出
+- **纯本地与低占用**：数据写入 `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.db`；后台采集看护、托盘常驻、开机自启
+- **统计与提醒**：分类/别名、日预算、番茄钟专注/休息提醒、PDF 报告导出；查看源码 `v4/README.md`
+
+> **English** — v4 is the current native Windows desktop app written in Rust with a custom Win32 GDI renderer,
+> statically linked MSVC CRT (no preinstalled VC++ runtime required), nine pages, native full-screen flip clock,
+> local SQLite storage, tray/autostart, Pomodoro timers, categories/aliases, PDF export and reduced-motion support.
+> See [`v4/README.md`](v4/README.md) for build and architecture details.
 
 ---
 
@@ -46,11 +62,10 @@ The repository only tracks the three app versions — the website, media assets 
 
 ## 数据位置 · Where the data lives
 
-| 内容 | 位置 |
-|---|---|
-| 配置（主题、预算、番茄钟、数据位置） | `%LOCALAPPDATA%\AppTimer\v3-settings.json` |
-| 使用记录 | `<数据位置>\程序使用记录\v3.db`（默认数据位置是 `%LOCALAPPDATA%\AppTimer`） |
-| 图标缓存、日志 | 同一数据目录下的 `v3.log` |
+| 版本 | 配置 | 使用记录 | 日志 |
+|---|---|---|---|
+| v4 | `%LOCALAPPDATA%\TimeTracker\time-tracker-settings.json` | `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.db` | `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.log` |
+| v3 | `%LOCALAPPDATA%\AppTimer\v3-settings.json` | `<数据位置>\程序使用记录\v3.db`（默认 `%LOCALAPPDATA%\AppTimer`） | 同一数据目录下的 `v3.log` |
 
 首次启动会自动建库，不需要任何配置；设置页里可以随时更换数据目录（旧的会标记为「旧数据」，可一键清理）。
 
@@ -76,19 +91,23 @@ The repository only tracks the three app versions — the website, media assets 
 v1/           单文件 Tkinter 版本（归档）/ single-file Tkinter version (archived)
 v2/           前端源码 / frontend source
 v2/app/       可打包的完整应用 / the packaged app + PyInstaller spec
-v3/           现役版本 / current version
+v3/           上一代桌面版 / previous desktop version
 v3/app/       窗口、渲染、采集、存储 / window, renderer, collector, storage
 v3/app/ui/    各页面 / page modules
 v3/tools/     自测与预览脚本 / self-tests and preview tools
 v3/dist/      打包产物（不入库）/ build output (git-ignored)
+v4/           当前主版本 Rust 原生应用 / current native Rust app
+v4/src/       采集、SQLite、Win32/GDI、页面与动效 / collector, storage, renderer, pages, motion
+v4/assets/    应用图标与 Win32 资源 / icon and Win32 resources
+v4/target/    构建产物（不入库）/ build output (git-ignored)
 ```
 
 ## 技术栈 · Tech stack
 
-- Python 3.14，Tkinter 单画布 + Pillow 离屏合成（2× 超采样）
-- SQLite（WAL），三张表：`app` / `day` / `hour`
-- Win32 via ctypes：`SetWinEventHook` 前台窗口、Core Audio 音量、`Shell_NotifyIcon` 托盘、`SHGetFileInfo` 图标
-- 打包：PyInstaller。对外发单文件（onefile），装进 zip 分发；目录版（onedir）留作启动更快的备选
+- v4：Rust 2024 + Win32 GDI 原生渲染 + `winit` 事件循环；SQLite（bundled）+ `serde`；静态 MSVC CRT 单文件
+- v3：Python 3.14，Tkinter 单画布 + Pillow 离屏合成（2× 超采样），PyInstaller 打包
+- SQLite（WAL）：`app` / `day` / `hour`
+- Win32 via ctypes / `windows` crate：前台窗口、Core Audio、`Shell_NotifyIcon` 托盘、`SHGetFileInfo` 图标
 
 ## 许可证 · License
 
