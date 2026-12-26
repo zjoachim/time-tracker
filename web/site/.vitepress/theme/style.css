@@ -1445,6 +1445,134 @@ body {
   .tt-beat-meter { opacity: .55; }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   第八批：黑白双相《纸面 / 仪表》 + 贯穿五屏的秒针
+   节奏：黑（首屏）→ 纸白（功能）→ 黑（数字）→ 纸白（展台）→ 黑（下载）
+   白不是纯白刺眼，而是暖纸 #eae7dd + 深墨 #08090c，逐屏随滚动成形，不做瞬时反相闪烁。
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 暖纸面板：制图纸底、黑墨字 ── */
+.tt-panel.tt-paper {
+  background-color: #eae7dd;
+  background-image:
+    radial-gradient(85% 90% at 18% 0%, rgba(255,255,255,.62), transparent 62%),
+    linear-gradient(rgba(8,9,12,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,9,12,.06) 1px, transparent 1px),
+    linear-gradient(rgba(8,9,12,.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,9,12,.038) 1px, transparent 1px);
+  background-size: auto, 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  color: #08090c;
+  border-top: 1px solid #08090c;
+  box-shadow: inset 0 12px 0 rgba(8,9,12,.035);
+}
+.tt-paper ::selection { background: #08090c; color: #eae7dd; }
+.tt-paper :focus-visible { outline-color: #08090c; }
+.tt-paper.tt-panel[data-no]::after { -webkit-text-stroke-color: rgba(8,9,12,.105); }
+.tt-paper .tt-kicker { background: #08090c; color: #f3f1e9; }
+.tt-paper .tt-h2 { color: #08090c; border-left-color: #08090c; }
+.tt-paper .tt-lead { color: rgba(8,9,12,.74); border-left-color: rgba(8,9,12,.25); }
+.tt-paper .tt-wrap[data-fig]::before { color: rgba(8,9,12,.5); }
+
+/* 功能屏：白纸上的黑色印刷卡、墨线图标与硬投影 */
+.tt-paper .tt-card {
+  border-color: rgba(8,9,12,.28);
+  background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.32) 42%, rgba(255,255,255,.2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 6px 6px 0 rgba(8,9,12,.13);
+}
+.tt-paper .tt-card:hover {
+  border-color: rgba(8,9,12,.72);
+  box-shadow: 10px 10px 0 rgba(8,9,12,.17), 0 30px 56px -34px rgba(8,9,12,.55);
+}
+.tt-paper .tt-card::before {
+  background: radial-gradient(300px circle at var(--mx,50%) var(--my,50%), rgba(8,9,12,.12), transparent 65%);
+}
+.tt-paper .tt-card::after {
+  background: linear-gradient(120deg, transparent 32%, rgba(8,9,12,.1) 50%, transparent 68%);
+}
+.tt-paper .tt-card h3 { color: #08090c; }
+.tt-paper .tt-card p { color: rgba(8,9,12,.74); }
+.tt-paper .tt-card code { color: #08090c; background: rgba(8,9,12,.085); }
+.tt-paper .tt-chips span { color: rgba(8,9,12,.76); border-color: rgba(8,9,12,.24); background: rgba(8,9,12,.035); }
+.tt-paper .tt-bento .tt-card-head::before { color: rgba(8,9,12,.5); }
+.tt-paper .tt-card-icon {
+  background-color: #08090c;
+  color: #f3f1e9;
+  border-color: #08090c;
+  background-image: linear-gradient(rgba(243,241,233,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(243,241,233,.1) 1px, transparent 1px);
+  box-shadow: 3px 3px 0 rgba(8,9,12,.22);
+}
+.tt-paper .tt-card:hover .tt-card-icon {
+  background-color: #08090c;
+  background-image: linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px);
+  color: #fff;
+  border-color: #08090c;
+  box-shadow: 5px 5px 0 rgba(8,9,12,.3);
+}
+
+/* 展台屏：纸底黑字、反色选中标签、深色实机截图像印在纸上的照片 */
+.tt-paper .tt-show-count { color: rgba(8,9,12,.55); }
+.tt-paper .tt-show-count b { color: #08090c; }
+.tt-paper .tt-show-name { border-color: rgba(8,9,12,.36); background: rgba(8,9,12,.06); color: #08090c; }
+.tt-paper .tt-show-nav { border-top-color: rgba(8,9,12,.36); border-bottom-color: rgba(8,9,12,.36); }
+.tt-paper .tt-show-tab { color: rgba(8,9,12,.64); border-bottom-color: rgba(8,9,12,.14); }
+.tt-paper .tt-show-idx { color: rgba(8,9,12,.46); }
+.tt-paper .tt-show-tab:hover { background: rgba(8,9,12,.08); }
+.tt-paper .tt-show-tab:hover:not(.is-active) { color: #08090c; }
+.tt-paper .tt-show-tab.is-active { background: #08090c; color: #f3f1e9; }
+.tt-paper .tt-show-tab.is-active::before { background: #f3f1e9; box-shadow: none; }
+.tt-paper .tt-show-tab.is-active .tt-show-idx { color: rgba(243,241,233,.6); }
+.tt-paper .tt-showcase::before { background: linear-gradient(90deg, #eae7dd 62%, rgba(234,231,221,.86) 82%, transparent 100%); }
+.tt-paper .tt-stage::before { background: radial-gradient(circle, rgba(8,9,12,.11) 0%, rgba(8,9,12,.032) 36%, transparent 68%); filter: none; }
+.tt-paper .tt-stage::after { background: repeating-conic-gradient(from 0deg, rgba(8,9,12,.6) 0deg .42deg, transparent .42deg 5deg, rgba(8,9,12,.34) 4.42deg 4.86deg, transparent 4.86deg 10deg); }
+.tt-paper .tt-showcase .tt-shot { border-color: rgba(8,9,12,.4); background: #0b0c10; }
+.tt-paper .tt-showcase .tt-shot.is-active {
+  border-color: #08090c;
+  box-shadow: 0 0 0 1px rgba(8,9,12,.24), 18px 18px 0 rgba(8,9,12,.15), 0 48px 94px -38px rgba(8,9,12,.58);
+}
+.tt-paper .tt-showcase .tt-shot.is-left, .tt-paper .tt-showcase .tt-shot.is-right { opacity: .38; filter: brightness(.72) saturate(.45) blur(.3px); }
+.tt-paper .tt-showcase .tt-shot.is-far-left, .tt-paper .tt-showcase .tt-shot.is-far-right { opacity: .16; filter: brightness(.75) saturate(.4) blur(1px); }
+.tt-paper .tt-show-progress { background: rgba(8,9,12,.16); }
+.tt-paper .tt-show-progress i { background: linear-gradient(90deg, rgba(8,9,12,.4), #08090c); box-shadow: none; }
+.tt-paper .tt-head-rule, .tt-paper .tt-stage:focus-visible { outline-color: #08090c; }
+
+/* 右侧导览用差值混合：在纸面自动变墨黑，在夜景自动变亮白，跨屏过渡途中每一段也都可读 */
+.tt-deck-rail { mix-blend-mode: difference; }
+
+/* ── 贯穿五屏的同一根秒针：纯白绘制，差值混合自动反色 ── */
+#tt-needle {
+  position: fixed; left: 0; top: 0; height: 4px; width: 600px;
+  z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.2) 11%, rgba(255,255,255,.96) 32%, #fff 100%);
+  mix-blend-mode: difference;
+  transform-origin: 50% 50%;
+  will-change: transform, width;
+  --tt-head: 1; --tt-pivot: 1;
+}
+#tt-needle::after {
+  content: ""; position: absolute; right: -5px; top: 50%;
+  width: 0; height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 24px solid #fff;
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(var(--tt-head, 1));
+  opacity: var(--tt-head, 1);
+}
+#tt-needle::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  border: 2px solid #fff; border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.12);
+  transform: scale(var(--tt-pivot, 1));
+  opacity: var(--tt-pivot, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tt-needle { display: none !important; }
+}
+
+
 
 
 

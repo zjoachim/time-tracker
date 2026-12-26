@@ -65,7 +65,7 @@ hero:
 
 <div class="tt-home-content">
 
-  <section class="tt-section tt-panel" id="features" data-no="02">
+  <section class="tt-section tt-panel tt-paper" id="features" data-no="02">
     <div class="tt-wrap" data-fig="FIG. 02 · FEATURE MATRIX / 06 CHANNELS">
       <p class="tt-kicker">FEATURES</p>
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
@@ -151,7 +151,7 @@ hero:
     </div>
   </section>
 
-  <section class="tt-section tt-showcase-section tt-panel" id="screens" data-no="04">
+  <section class="tt-section tt-showcase-section tt-panel tt-paper" id="screens" data-no="04">
     <div class="tt-wrap">
       <div class="tt-show-head">
         <div class="tt-show-intro">
