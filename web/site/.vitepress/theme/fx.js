@@ -14,7 +14,6 @@
 //     https://ui.aceternity.com/components/magnetic-button
 //   Uiverse — Back to top (https://uiverse.io/vinodjangid07/afraid-falcon-17)
 
-import { startMobileHero, stopMobileHero } from './hero-mobile.js'
 import { refreshDeck } from './deck.js'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -785,23 +784,9 @@ function ensureLivebar() {
 function syncHomeVisuals() {
   if (typeof document === 'undefined') return
   const home = !!document.querySelector('.VPHome') && !document.querySelector('.tt-404')
-  if (!home) { stopHeroSparkles(); stopMobileHero(); return }
-  if (window.matchMedia('(max-width: 768px)').matches) {
-    stopHeroSparkles()
-    startMobileHero()
-  } else {
-    stopMobileHero()
-    startHeroSparkles()
-  }
-}
-function updateMobileHeroFade() {
-  const c = document.getElementById('tt-mobile-hero')
-  if (!c) return
-  // 与桌面同一思路：一滚动就随位移渐隐（前 20% 视口高度内淡完），避免移动端标题上移时压住点阵钟
-  const range = Math.max(1, window.innerHeight * 0.2)
-  const k = Math.min(1, Math.max(0, (window.scrollY || 0) / range))
-  c.classList.toggle('is-faded', k >= 1)
-  c.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
+  if (!home) { stopHeroSparkles(); return }
+  // 移动端与桌面共用 Three.js 点云（hero/index.js），这里只管理桌面星点装饰
+  startHeroSparkles()
 }
 
 // ───────────────────────── 15. 滚动 / 缩放 ─────────────────────────
@@ -812,7 +797,6 @@ function onScrollTick() {
     scrollRaf = 0
     updateBeam()
     updateBackTop()
-    updateMobileHeroFade()
   })
 }
 function onResizeFx() {
@@ -894,7 +878,7 @@ export function refreshFx(isHomeArg) {
   }
 
   if (is404) {
-    stopHeroSparkles(); stopMobileHero(); stopHomeFx(); refreshDeck(false)
+    stopHeroSparkles(); stopHomeFx(); refreshDeck(false)
     if (dotCanvas) { dotActive = false; dotCanvas.classList.remove('is-on'); dotWaves = []; dotPointer.active = false; if (dotCtx) dotCtx.clearRect(0, 0, dotW, dotH) }
     if (backBtn) backBtn.classList.remove('is-shown')
     if (progEl) progEl.classList.remove('is-on')
@@ -924,7 +908,7 @@ export function refreshFx(isHomeArg) {
     ensureHeroGhost()
     refreshDeck(true)
   } else {
-    stopHeroSparkles(); stopMobileHero()
+    stopHeroSparkles()
     stopHomeFx()
     refreshDeck(false)
     setupDotGrid()
@@ -938,7 +922,6 @@ export function refreshFx(isHomeArg) {
   }
   updateBackTop()
   updateBeam()
-  updateMobileHeroFade()
 }
 
 export function initFxOnce() {

@@ -27,7 +27,8 @@ html { scroll-behavior: smooth; }
 
 /* ── 移动端适配 ── */
 @media (max-width: 768px) {
-  #hero-clock-canvas { display: none; }
+  /* 移动端同样使用 Three.js 粒子点云：固定在顶部，占首屏上方 42vh */
+  #hero-clock-canvas { width: 100vw !important; height: 42vh !important; }
 
   .VPHero, .VPFeatures, .feature-list {
     margin-left: 0 !important;
@@ -558,13 +559,6 @@ body::after {
 #tt-veil.is-cover .tt-veil-rule i { animation: tt-veil-rule .7s cubic-bezier(.16,1,.3,1) .04s both; }
 @keyframes tt-veil-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { #tt-veil { display: none !important; } }
-
-/* ── 移动端轻量点阵时钟 ── */
-#tt-mobile-hero { display: none; }
-@media (max-width: 768px) {
-  #tt-mobile-hero { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 42vh; z-index: 1; pointer-events: none; opacity: 1; will-change: opacity; }
-  #tt-mobile-hero.is-faded { opacity: 0; }
-}
 
 /* ── 404 页面 ── */
 .tt-404 { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 68vh; padding: 80px 24px 60px; overflow: hidden; }

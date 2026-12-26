@@ -34,15 +34,15 @@ export default {
     function syncHeroFade() {
       const c = document.getElementById('hero-clock-canvas')
       if (!c) return
-      if (!isHome() || window.matchMedia('(max-width: 768px)').matches) { c.style.opacity = ''; return }
-      const range = Math.max(1, window.innerHeight * 0.3)
+      if (!isHome()) { c.style.opacity = ''; return }
+      const mobile = window.matchMedia('(max-width: 768px)').matches
+      const range = Math.max(1, window.innerHeight * (mobile ? 0.2 : 0.3))
       const k = Math.min(1, Math.max(0, (window.scrollY || 0) / range))
       c.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
     }
 
     function syncHero() {
       if (isHome()) {
-        if (window.matchMedia('(max-width: 768px)').matches) { syncHeroFade(); return }
         ensureHero().then((h) => {
           if (!h) return
           if (isHome()) { if (h.mode !== 'home') h.show(); syncHeroFade() }
@@ -70,7 +70,7 @@ export default {
     window.addEventListener('resize', () => {
       if (!isHome()) return
       syncHeroFade()
-      if (!window.matchMedia('(max-width: 768px)').matches && (!state.mod || state.mod.mode !== 'home')) syncHero()
+      if (!state.mod || state.mod.mode !== 'home') syncHero()
     }, { passive: true })
 
     function pathOnly(v) { return String(v || '').split('#')[0].split('?')[0] }

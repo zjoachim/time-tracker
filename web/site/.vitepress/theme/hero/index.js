@@ -138,8 +138,6 @@ class Hero {
     this._resize()
     this.canvas.style.transform = ''
     this._scaleMats(0)
-    const home = document.querySelector('.VPHome')
-    if (home) home.classList.add('skeleton-loaded')
     this._sync()
     this._markDock()
   }
@@ -329,9 +327,7 @@ class Hero {
     this.failed = true
     this._stop()
     if (this.canvas) this.canvas.style.display = 'none'
-    const home = document.querySelector('.VPHome')
-    if (home) home.classList.remove('skeleton-loaded')
-    console.warn('[hero] WebGL 上下文丢失，退回 CSS 骨架')
+    console.warn('[hero] WebGL 上下文丢失，点云画布已停用')
   }
 
   stats() {
