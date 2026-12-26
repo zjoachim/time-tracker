@@ -46,3 +46,87 @@ html { scroll-behavior: smooth; }
   .vp-doc { padding: 0 1rem; }
   .vp-doc h1 { font-size: 1.4rem; }
 }
+/* ══════════════════════════════════════════════════════════════
+   动效移植自 Lucian UX/UI Prompt（MIT License · (c) 2026 Seokwoooo）
+   · #216 Staggered hero entrance — https://lucianlabs.dev/uxui-prompt/#216
+   · #275 Scroll-following table of contents — https://lucianlabs.dev/uxui-prompt/#275
+   · #373 Five underline hover effects — https://lucianlabs.dev/uxui-prompt/#373
+   · #373 导航下划线（选第一款：左进右出）
+   · #216 首屏文字错峰入场（只动右侧文字，不碰点云）
+   · #275 右侧目录跟随标记
+   · 点云画布在文档页滑到右下角时的过渡
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── #373 顶栏导航下划线：悬停从左划入，移开向右划出 ── */
+.VPNavBarMenuLink > span,
+.VPNavBarMenuGroup .button .text > span:first-child { position: relative; }
+.VPNavBarMenuLink > span::after,
+.VPNavBarMenuGroup .button .text > span:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.8;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+  pointer-events: none;
+}
+.VPNavBarMenuLink:hover > span::after,
+.VPNavBarMenuLink:focus-visible > span::after,
+.VPNavBarMenuGroup .button:hover .text > span:first-child::after,
+.VPNavBarMenuGroup .button:focus-visible .text > span:first-child::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+/* ── #216 首页 hero 文字错峰入场（标题两段、说明、三个按钮依次升起） ── */
+@media (prefers-reduced-motion: no-preference) {
+  .VPHome .VPHero .main .heading .name,
+  .VPHome .VPHero .main .heading .text,
+  .VPHome .VPHero .main .tagline,
+  .VPHome .VPHero .main .actions .action {
+    animation: tt-hero-rise 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .VPHome .VPHero .main .heading .name { animation-delay: 0.05s; }
+  .VPHome .VPHero .main .heading .text { animation-delay: 0.14s; }
+  .VPHome .VPHero .main .tagline      { animation-delay: 0.24s; }
+  .VPHome .VPHero .main .actions .action:nth-child(1) { animation-delay: 0.32s; }
+  .VPHome .VPHero .main .actions .action:nth-child(2) { animation-delay: 0.40s; }
+  .VPHome .VPHero .main .actions .action:nth-child(3) { animation-delay: 0.48s; }
+}
+@keyframes tt-hero-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── #275 右侧目录跟随标记：竖条覆盖当前屏里所有可见章节 ── */
+.VPDocAsideOutline .outline-marker { display: none !important; }
+.VPDocAsideOutline .tt-toc-marker {
+  position: absolute;
+  left: -1px; top: 0;
+  width: 2px; height: 18px;
+  border-radius: 2px;
+  background: var(--vp-c-brand-1);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.2, 1), height 0.32s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.25s;
+  will-change: transform, height;
+}
+.VPDocAsideOutline .outline-link.active:not(.tt-on) { color: var(--vp-c-text-2) !important; }
+.VPDocAsideOutline .outline-link.tt-on { color: var(--vp-c-text-1) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .VPDocAsideOutline .tt-toc-marker { transition: none; }
+}
+
+/* ── 点云画布：切到文档页时滑到右下角空白处（原尺寸渲染，CSS 等比缩小） ── */
+#hero-clock-canvas {
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.2, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero-clock-canvas { transition: none; }
+}

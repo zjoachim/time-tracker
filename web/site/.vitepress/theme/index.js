@@ -1,5 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
+import { initTocMarker } from './toc.js'
 
 export default {
   extends: DefaultTheme,
@@ -8,11 +9,15 @@ export default {
 
     const state = { mod: null, loading: null }
 
-    function isHome() {
+    function isHomePath() {
       return location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/time-tracker/' || location.pathname === '/time-tracker/index.html'
     }
+    // 首页以 DOM 为准：.VPHome 只在首页出现；路径判断作为兜底（首次进入时页面可能还没渲染）
+    function isHome() {
+      return !!document.querySelector('.VPHome') || isHomePath()
+    }
 
-    // 只在首页、浏览器空闲时加载 hero（three 约 600KB），文档页一个字节都不下
+    // 只在首页、浏览器空闲时加载 hero（three 约 600KB）；直接进文档页时一个字节都不下
     function ensureHero() {
       if (state.mod) return Promise.resolve(state.mod)
       if (state.loading) return state.loading
@@ -23,13 +28,18 @@ export default {
       return state.loading
     }
 
-    function showHero() {
-      if (window.matchMedia('(max-width: 768px)').matches) return
-      ensureHero().then((h) => { if (h) h.show() })
-    }
-
-    function hideHero() {
-      if (state.mod) state.mod.hide()
+    function syncHero() {
+      if (isHome()) {
+        if (window.matchMedia('(max-width: 768px)').matches) return
+        ensureHero().then((h) => {
+          if (!h) return
+          if (isHome()) h.show()
+          else h.dock()
+        })
+      } else if (state.mod) {
+        // 从首页切到文档页：点云不销毁、不隐藏，滑到右下角空白处继续转；没加载过就不加载
+        state.mod.dock()
+      }
     }
 
     // 页面切换过渡：只用 opacity —— 祖先一旦带 transform，fixed 的右侧目录会跟着内容滚走
@@ -45,19 +55,21 @@ export default {
           el.style.opacity = '1'
         })
       }
-      if (isHome()) {
-        showHero()
-      } else {
-        hideHero()
+      if (!isHome()) {
         document.documentElement.style.overflow = ''
         document.body.style.overflow = ''
       }
+      // 等 Vue 把新页面 DOM 换好再判断首页 / 量目录
+      requestAnimationFrame(() => {
+        syncHero()
+        initTocMarker()
+      })
     }
 
     // 首屏：等空闲再拉 three，不跟正文抢带宽
     const idle = window.requestIdleCallback
       ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
       : (fn) => setTimeout(fn, 350)
-    if (isHome()) idle(showHero)
+    idle(() => { syncHero(); initTocMarker() })
   },
 }

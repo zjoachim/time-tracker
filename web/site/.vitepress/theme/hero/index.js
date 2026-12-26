@@ -4,6 +4,8 @@
 //   · 三环旋转改成按经过时间计算（原来是每帧 += 常量，120Hz 屏上会 2 倍速）
 //   · setPixelRatio 封顶 2（HiDPI 屏上不发虚）
 //   · 不可见 / 隐藏标签页停掉动画循环；prefers-reduced-motion 只画一帧静帧
+//   · 从首页切到文档页时，点云不销毁，等比缩小滑到右下角空白处继续转；回首页再滑回去
+//     （停靠灵感来自 Lucian UX/UI Prompt #378 · MIT License · https://lucianlabs.dev/uxui-prompt/#378）
 import * as THREE from 'three'
 
 let hero = null
@@ -23,6 +25,8 @@ class Hero {
     this.time = 0
     this.frames = 0
     this.last = 0
+    this.mode = 'hidden' // hidden | home | docked
+    this.dockScale = 1
     this.reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this._stillDrawn = false
     this._tick = this._tick.bind(this)
@@ -79,6 +83,7 @@ class Hero {
       ringGroups.push({ g, rx, ry, rz })
     }
     this.ringGroups = ringGroups
+    this.ringMat = ringMat
 
     const faceGroup = new THREE.Group()
     scene.add(faceGroup)
@@ -90,6 +95,7 @@ class Hero {
     sp.push({ g: new THREE.SphereGeometry(0.12, 12, 12), n: 200 })
     for (let i = 0; i < 12; i++) { const ang = (i / 12) * Math.PI * 2; const s = new THREE.SphereGeometry(i % 3 === 0 ? 0.08 : 0.04, 8, 8); s.translate(Math.cos(ang) * 2.4, Math.sin(ang) * 2.4, 0); sp.push({ g: s, n: i % 3 === 0 ? 100 : 40 }) }
     { const t = sp.reduce((s, x) => s + x.n, 0); const p = new Float32Array(t * 3); let o = 0; for (const { g, n } of sp) { const sg = ptsFrom(g, n); p.set(sg.getAttribute('position').array, o * 3); o += n } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); faceGroup.add(new THREE.Points(geo, faceMat)) }
+    this.faceMat = faceMat
     // ── 原版几何到此为止 ──
 
     this._resize()
@@ -107,19 +113,85 @@ class Hero {
 
   show() {
     if (this.failed || this.destroyed) return
+    this.mode = 'home'
     this.visible = true
     this._stillDrawn = false
+    this.canvas.classList.remove('is-docked')
     this.canvas.style.display = ''
     this._resize()
+    this.canvas.style.transform = ''
+    this._scaleMats(0)
     const home = document.querySelector('.VPHome')
     if (home) home.classList.add('skeleton-loaded')
     this._sync()
   }
 
-  hide() {
-    this.visible = false
-    if (this.canvas) this.canvas.style.display = 'none'
+  // 切到文档页：滑到右下角空白处。窗口太窄（<1000px）时先藏起来，放大后再回来。
+  dock() {
+    if (this.failed || this.destroyed) return
+    if (this.mode === 'docked' && this.visible) return
+    this._resize()
+    this.mode = 'docked'
+    this._stillDrawn = false
+    this.canvas.classList.add('is-docked')
+    this.canvas.style.display = ''
+    this._applyDock()
     this._sync()
+  }
+
+  hide() {
+    this.mode = 'hidden'
+    this.visible = false
+    this.canvas.classList.remove('is-docked')
+    this.canvas.style.display = 'none'
+    this.canvas.style.transform = ''
+    this._scaleMats(0)
+    this._sync()
+  }
+
+  _isDockable() {
+    return window.innerWidth >= 1000
+  }
+
+  _dockScale() {
+    return (window.innerWidth >= 1400 ? 196 : 168) / Math.max(this.h || 1, 1)
+  }
+
+  // CSS 缩放整张画布后点会同比变小；把材质里的点尺寸补回来（缩到 0.85 倍视觉大小）
+  _scaleMats(s) {
+    if (!this.ringMat || !this.faceMat) return
+    if (!s || s <= 0) {
+      this.ringMat.size = 0.035
+      this.faceMat.size = 0.04
+      return
+    }
+    const k = 0.85 / s
+    this.ringMat.size = 0.035 * k
+    this.faceMat.size = 0.04 * k
+  }
+
+  _applyDock() {
+    const canvas = this.canvas
+    if (!canvas || !this.w || !this.h) return
+    const s = this._dockScale()
+    this.dockScale = s
+    this._scaleMats(s)
+    if (!this._isDockable()) {
+      canvas.style.display = 'none'
+      this.visible = false
+      return
+    }
+    canvas.style.display = ''
+    this.visible = true
+    const sw = this.w * s
+    const sh = this.h * s
+    const mx = window.innerWidth >= 1400 ? 30 : 22
+    const my = window.innerWidth >= 1400 ? 32 : 24
+    const cx = this.w / 2
+    const cy = this.h / 2
+    const tx = window.innerWidth - mx - sw / 2 - cx * s
+    const ty = window.innerHeight - my - sh / 2 - cy * s
+    canvas.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')'
   }
 
   _sync() {
@@ -186,6 +258,14 @@ class Hero {
     this.cam.updateProjectionMatrix()
     this.w = w
     this.h = h
+    if (this.mode === 'docked') {
+      const prev = canvas.style.transition
+      canvas.style.transition = 'none'
+      this._applyDock()
+      void canvas.offsetWidth
+      canvas.style.transition = prev
+      this._sync()
+    }
   }
 
   _onVisibility() { this._sync() }
@@ -207,7 +287,11 @@ class Hero {
   }
 
   stats() {
-    return { frames: this.frames, time: +this.time.toFixed(2), running: this.running, visible: this.visible, reduced: this.reduced, failed: this.failed, w: this.w, h: this.h, dpr: this.dpr }
+    return {
+      frames: this.frames, time: +this.time.toFixed(2), running: this.running, visible: this.visible,
+      reduced: this.reduced, failed: this.failed, w: this.w, h: this.h, dpr: this.dpr,
+      mode: this.mode, dockScale: +this.dockScale.toFixed(4), docked: this.mode === 'docked'
+    }
   }
 
   dispose() {
