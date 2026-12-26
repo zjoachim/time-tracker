@@ -41,7 +41,7 @@ def finish(self):
         ...
 ```
 
-所有圆角、胶囊、扇形都走 `Frame` 的封装，页面里不直接调 `ImageDraw`——这样配色和超采样参数只在一处生效。
+所有圆角、胶囊、扇形都走 `Frame` 的封装，页面里不直接调 `ImageDraw`，这样配色和超采样参数只在一处生效。
 
 ## 采集怎么算
 
@@ -74,7 +74,7 @@ py -3.14 -m PyInstaller v3\AppTimer.spec --noconfirm \
     --distpath v3\dist-onefile --workpath v3\build-onefile   :: 单文件版
 ```
 
-对外发的是单文件版 `v3\dist-onefile\AppTimer.exe`，装进 `AppTimer-v3.zip` 再分发：exe 没有代码签名，网页直接下发会被浏览器拦一道，压缩包不触发。
+对外发的是单文件版 `v3\dist-onefile\AppTimer.exe`，装进 `AppTimer-v3.zip` 再分发。exe 没有代码签名，网页直接下发会被浏览器拦截，压缩包不会触发。
 
 ## 上一代
 
@@ -82,7 +82,7 @@ v2 是「Python HTTP 服务 + Vue 3 前端 + Edge 无边框窗口」的架构，
 
 ## 许可证
 
-Time Tracker **源码可见（source-available）**，采用自定义许可 —— 源码公开可读，但**不是 OSI 定义的开源协议**：
+Time Tracker **源码可见（source-available）**，采用自定义许可：源码公开可读，但不是 OSI 定义的开源协议。
 
 - **可以**：免费下载、安装、自用；原样分享官方安装包或官方下载链接（保留许可与版权声明）
 - **不可以**：商用（销售、捆绑、付费服务、企业内部生产性使用）、修改/反编译/反汇编、再发布源码或衍生版本、拿它的名称与图标给自己背书
