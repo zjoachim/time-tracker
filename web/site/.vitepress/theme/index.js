@@ -1,7 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import { initTocMarker } from './toc.js'
-import { initFxOnce, refreshFx } from './fx.js'
+import { initFxOnce, refreshFx, veilCover, veilReveal } from './fx.js'
 
 export default {
   extends: DefaultTheme,
@@ -34,7 +34,7 @@ export default {
         if (window.matchMedia('(max-width: 768px)').matches) return
         ensureHero().then((h) => {
           if (!h) return
-          if (isHome()) h.show()
+          if (isHome()) { if (window.scrollY > window.innerHeight * 0.58) h.dock(); else h.show() }
           else h.dock()
         })
       } else if (state.mod) {
@@ -43,10 +43,28 @@ export default {
       }
     }
 
+    // 首页滚过首屏：点云从左侧大图滑到右下角继续转；滚回顶部再展开
+    let homeScrollRaf = 0
+    window.addEventListener('scroll', () => {
+      if (homeScrollRaf) return
+      homeScrollRaf = requestAnimationFrame(() => {
+        homeScrollRaf = 0
+        if (!isHome() || !state.mod) return
+        const wantDock = window.scrollY > window.innerHeight * 0.58
+        if (wantDock) { if (state.mod.mode !== 'docked') state.mod.dock() }
+        else { if (state.mod.mode !== 'home') state.mod.show() }
+      })
+    }, { passive: true })
+
+    function pathOnly(v) { return String(v || '').split('#')[0].split('?')[0] }
+
     // 页面切换过渡：只用 opacity —— 祖先一旦带 transform，fixed 的右侧目录会跟着内容滚走
-    router.onBeforeRouteChange = () => {
+    router.onBeforeRouteChange = (to, from) => {
       const el = document.querySelector('.VPContent')
       if (el) { el.style.opacity = '0'; el.style.transition = 'none' }
+      // 同页锚点不盖幕布；跨页时用黑白幕布扫过
+      const same = typeof to === 'string' && typeof from === 'string' && pathOnly(to) === pathOnly(from)
+      if (!same) veilCover()
     }
     router.onAfterRouteChanged = () => {
       const el = document.querySelector('.VPContent')
@@ -65,6 +83,7 @@ export default {
         syncHero()
         initTocMarker()
         refreshFx(isHome())
+        veilReveal()
       })
       setTimeout(() => refreshFx(isHome()), 180)
     }

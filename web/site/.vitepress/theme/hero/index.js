@@ -23,6 +23,10 @@ class Hero {
     this.destroyed = false
     this.inView = true
     this.time = 0
+    this.phase = 0
+    this.pulse = 0
+    this.mx = 0
+    this.my = 0
     this.frames = 0
     this.last = 0
     this.mode = 'hidden' // hidden | home | docked
@@ -34,6 +38,8 @@ class Hero {
     this._onVisibility = this._onVisibility.bind(this)
     this._onReduced = this._onReduced.bind(this)
     this._onContextLost = this._onContextLost.bind(this)
+    this._onPointer = this._onPointer.bind(this)
+    this._onDown = this._onDown.bind(this)
 
     try {
       this._init()
@@ -71,19 +77,28 @@ class Hero {
     }
 
     const ringGroups = []
-    const ringMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })
+    const ringMats = []
+    const RING_DEF = [
+      { opacity: 0.5, size: 0.035 },
+      { opacity: 0.43, size: 0.033 },
+      { opacity: 0.36, size: 0.031 },
+    ]
     for (let a = 0; a < 3; a++) {
+      const def = RING_DEF[a]
+      const mat = new THREE.PointsMaterial({ color: 0xffffff, size: def.size, transparent: true, opacity: def.opacity, blending: THREE.AdditiveBlending, depthWrite: false })
+      ringMats.push({ mat, base: def.size })
       const g = new THREE.Group()
       const rx = Math.random() * Math.PI * 2
       const ry = Math.random() * Math.PI * 2
       const rz = Math.random() * Math.PI * 2
       g.rotation.set(rx, ry, rz)
-      g.add(new THREE.Points(ptsFrom(new THREE.TorusGeometry(2.3 + a * 0.15, 0.03, 16, 100), 1600), ringMat))
+      g.add(new THREE.Points(ptsFrom(new THREE.TorusGeometry(2.3 + a * 0.15, 0.03, 16, 100), 1600), mat))
       scene.add(g)
       ringGroups.push({ g, rx, ry, rz })
     }
     this.ringGroups = ringGroups
-    this.ringMat = ringMat
+    this.ringMats = ringMats
+    this.ringMat = ringMats[0].mat
 
     const faceGroup = new THREE.Group()
     scene.add(faceGroup)
@@ -101,6 +116,8 @@ class Hero {
     this._resize()
 
     window.addEventListener('resize', this._resize, { passive: true })
+    window.addEventListener('pointermove', this._onPointer, { passive: true })
+    window.addEventListener('pointerdown', this._onDown, { passive: true })
     document.addEventListener('visibilitychange', this._onVisibility)
     this._mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (this._mq.addEventListener) this._mq.addEventListener('change', this._onReduced)
@@ -162,15 +179,23 @@ class Hero {
 
   // CSS 缩放整张画布后点会同比变小；把材质里的点尺寸补回来（缩到 0.85 倍视觉大小）
   _scaleMats(s) {
-    if (!this.ringMat || !this.faceMat) return
-    if (!s || s <= 0) {
-      this.ringMat.size = 0.035
-      this.faceMat.size = 0.04
-      return
+    const k = s && s > 0 ? 0.85 / s : 1
+    if (this.ringMats) {
+      for (let i = 0; i < this.ringMats.length; i++) this.ringMats[i].mat.size = this.ringMats[i].base * k
+    } else if (this.ringMat) {
+      this.ringMat.size = 0.035 * k
     }
-    const k = 0.85 / s
-    this.ringMat.size = 0.035 * k
-    this.faceMat.size = 0.04 * k
+    if (this.faceMat) this.faceMat.size = 0.04 * k
+  }
+
+  _onPointer(e) {
+    if (this.mode !== 'home' || e.pointerType === 'touch') return
+    this.mx = (e.clientX / window.innerWidth) * 2 - 1
+    this.my = (e.clientY / window.innerHeight) * 2 - 1
+  }
+
+  _onDown() {
+    if (this.mode === 'home' || this.mode === 'docked') this.pulse = 1
   }
 
   _applyDock() {
@@ -237,14 +262,16 @@ class Hero {
     if (!(dt > 0)) dt = 0.016
     dt = Math.min(dt, 0.05)
     this.time += dt
-    this._apply(this.time)
+    this.pulse *= Math.exp(-dt * 3.4)
+    this.phase += dt * (1 + this.pulse * 1.15)
+    this._apply(this.phase, dt)
     this.renderer.render(this.scene, this.cam)
     this.frames++
   }
 
   // 原版：每帧 x += 0.002 + i*0.0012，y += 0.003 - i*0.0008，z += 0.0015 + i*0.001
   // 按 60fps 折算成 rad/s，再用经过时间 t 计算：60Hz 上观感与原版一致，120Hz 不再 2 倍速
-  _apply(t) {
+  _apply(t, dt) {
     const rg = this.ringGroups
     for (let i = 0; i < rg.length; i++) {
       const r = rg[i]
@@ -256,6 +283,17 @@ class Hero {
     }
     this.faceGroup.children[0].rotation.z = t * 0.21
     this.faceGroup.children[1].rotation.z = t * 0.78
+
+    // 鼠标视差 + 点击脉冲的轻推镜（只改相机位置，不碰几何；截图会略大但同一构图）
+    const cam = this.cam
+    const tx = this.mode === 'home' ? this.mx * 0.36 : 0
+    const ty = this.mode === 'home' ? -this.my * 0.24 : 0
+    const tz = 10 - (this.mode === 'home' ? this.pulse * 0.34 : 0)
+    const k = dt ? Math.min(1, dt * 3.6) : 1
+    cam.position.x += (tx - cam.position.x) * k
+    cam.position.y += (ty - cam.position.y) * k
+    cam.position.z += (tz - cam.position.z) * k
+    cam.lookAt(0, 0, 0)
   }
 
   _resize() {
@@ -308,6 +346,8 @@ class Hero {
     this._stop()
     this.destroyed = true
     window.removeEventListener('resize', this._resize)
+    window.removeEventListener('pointermove', this._onPointer)
+    window.removeEventListener('pointerdown', this._onDown)
     document.removeEventListener('visibilitychange', this._onVisibility)
     if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._onReduced)
     if (this._io) this._io.disconnect()

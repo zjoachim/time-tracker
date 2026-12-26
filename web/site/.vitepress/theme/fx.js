@@ -1,16 +1,25 @@
-// 站点动效补充：全部原生实现（无新依赖）。
+// 站点动效：全部原生实现（无新增依赖）。
 // 参考 / 移植自以下开源素材（MIT）：
-//   React Bits — Glare Hover https://www.reactbits.dev/animations/glare-hover
-//   React Bits — Shiny Text https://www.reactbits.dev/text-animations/shiny-text
-//   React Bits — Scroll Reveal https://www.reactbits.dev/text-animations/scroll-reveal
-//   React Bits — Click Spark https://www.reactbits.dev/animations/click-spark
-//   React Bits — Dot Grid https://www.reactbits.dev/backgrounds/dot-grid
-//   Aceternity UI — Tracing Beam https://ui.aceternity.com/components/tracing-beam
-//   Aceternity UI — Sparkles https://ui.aceternity.com/components/sparkles
-//   Uiverse — Back to top https://uiverse.io/vinodjangid07/afraid-falcon-17
+//   React Bits — Glare Hover / Shiny Text / Scroll Reveal / Click Spark / Dot Grid / Count Up / Magnet
+//     https://www.reactbits.dev/animations/glare-hover
+//     https://www.reactbits.dev/text-animations/shiny-text
+//     https://www.reactbits.dev/text-animations/scroll-reveal
+//     https://www.reactbits.dev/animations/click-spark
+//     https://www.reactbits.dev/backgrounds/dot-grid
+//     https://www.reactbits.dev/text-animations/count-up
+//   Aceternity UI — Tracing Beam / Sparkles / Card Spotlight / Magnetic Button
+//     https://ui.aceternity.com/components/tracing-beam
+//     https://ui.aceternity.com/components/sparkles
+//     https://ui.aceternity.com/components/card-spotlight
+//     https://ui.aceternity.com/components/magnetic-button
+//   Uiverse — Back to top (https://uiverse.io/vinodjangid07/afraid-falcon-17)
+
+import { startMobileHero, stopMobileHero } from './hero-mobile.js'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const isReduced = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const finePointer = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches
+
 // 等 Vue hydration 完成后再往它管理的 DOM 里加节点（hydrate 期间插入会被覆盖并报 mismatch）
 function afterReady(fn) {
   if (typeof document === 'undefined') return
@@ -32,7 +41,7 @@ function resizeSpark() {
   sparkCtx.setTransform(sparkDpr, 0, 0, sparkDpr, 0, 0)
 }
 function setupSpark() {
-  if (sparkCanvas) return
+  if (sparkCanvas || typeof document === 'undefined') return
   sparkCanvas = document.createElement('canvas')
   sparkCanvas.id = 'tt-click-sparks'
   sparkCanvas.setAttribute('aria-hidden', 'true')
@@ -80,16 +89,45 @@ function stepSpark(now) {
   else { sparkCtx.clearRect(0, 0, sparkW, sparkH); sparkRaf = 0 }
 }
 
-// ───────────────────────── 2. Specular CTA pointer ─────────────────────────
-function onSpecularMove(e) {
+// ───────────────────────── 2. Pointer features: spotlight + magnetic ─────────────────────────
+let magEl = null
+function onPointerFeatures(e) {
   const t = e.target
   if (!t || !t.closest) return
-  const btn = t.closest('.VPHome .VPHero .actions .VPButton')
-  if (!btn) return
-  const r = btn.getBoundingClientRect()
-  if (!r.width || !r.height) return
-  btn.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%')
-  btn.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%')
+  const fine = finePointer() && e.pointerType !== 'touch' && !isReduced()
+
+  // spotlight variables（按钮 / 卡片 / 下载卡 / 下载按钮）
+  const spot = t.closest('.VPHome .VPHero .actions .VPButton, .tt-card, .tt-dl-btn, .tt-download-card')
+  if (spot) {
+    const r = spot.getBoundingClientRect()
+    if (r.width && r.height) {
+      spot.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%')
+      spot.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%')
+    }
+  }
+
+  // magnetic buttons
+  const mb = fine ? t.closest('.VPHome .VPHero .actions .VPButton, .tt-dl-btn') : null
+  if (mb !== magEl) {
+    if (magEl) magEl.style.translate = ''
+    magEl = mb
+  }
+  if (mb) {
+    const r = mb.getBoundingClientRect()
+    const dx = e.clientX - (r.left + r.width / 2)
+    const dy = e.clientY - (r.top + r.height / 2)
+    mb.style.translate = clamp(dx * 0.14, -5, 5).toFixed(1) + 'px ' + clamp(dy * 0.28, -4.5, 4.5).toFixed(1) + 'px'
+  }
+
+  if (curRoot) updateCursor(e)
+  onDotMove(e)
+}
+function onPointerOut(e) {
+  if (!magEl) return
+  if (!e.relatedTarget || !magEl.contains(e.relatedTarget)) {
+    magEl.style.translate = ''
+    magEl = null
+  }
 }
 
 // ───────────────────────── 3. Dot Grid background（文档页） ─────────────────────────
@@ -177,8 +215,8 @@ function onDotLeave() {
   scheduleDot()
 }
 
-// ───────────────────────── 4. Hero Sparkles ─────────────────────────
-let hs = null // { canvas, ctx, parts, raf, w, h, dpr, main }
+// ───────────────────────── 4. Hero Sparkles（桌面首页） ─────────────────────────
+let hs = null
 let hsRetry = 0
 
 function stopHeroSparkles() {
@@ -192,6 +230,7 @@ function stopHeroSparkles() {
 function startHeroSparkles() {
   if (isReduced()) { stopHeroSparkles(); return }
   if (typeof document !== 'undefined' && document.readyState !== 'complete') { afterReady(startHeroSparkles); return }
+  if (window.matchMedia('(max-width: 768px)').matches) { stopHeroSparkles(); return }
   const main = document.querySelector('.VPHome .VPHero .main')
   if (!main) {
     if (!hsRetry) hsRetry = setTimeout(function () { hsRetry = 0; if (document.querySelector('.VPHome')) startHeroSparkles() }, 180)
@@ -214,7 +253,7 @@ function startHeroSparkles() {
       drift: 0.4 + Math.random() * 1.6
     })
   }
-  hs = { main: main, canvas: canvas, ctx: ctx, parts: parts, raf: 0, w: 0, h: 0, dpr: 1, last: 0, ro: null }
+  hs = { main: main, canvas: canvas, ctx: ctx, parts: parts, raf: 0, w: 0, h: 0, dpr: 1, ro: null }
   measureHeroSparkles()
   if ('ResizeObserver' in window) {
     hs.ro = new ResizeObserver(function () { measureHeroSparkles() })
@@ -223,7 +262,7 @@ function startHeroSparkles() {
   let t0 = performance.now()
   function loop(now) {
     if (!hs) return
-    if (!document.hidden) drawHeroSparkles((now - t0) / 1000)
+    if (!document.hidden && hs.main.getBoundingClientRect().bottom > -40) drawHeroSparkles((now - t0) / 1000)
     hs.raf = requestAnimationFrame(loop)
   }
   hs.raf = requestAnimationFrame(loop)
@@ -297,40 +336,73 @@ function updateBeam() {
   if (fill) fill.style.height = (p * 100).toFixed(2) + '%'
 }
 
-// ───────────────────────── 6. Docs: Heading Scroll Reveal ─────────────────────────
+// ───────────────────────── 6. Docs: Heading Scroll Reveal + 时间线乱码 ─────────────────────────
 let revealIO = null
 let revealDoc = null
+
+function scrambleHeading(el) {
+  if (!el || el.dataset.ttScramble) return
+  el.dataset.ttScramble = '1'
+  let node = null
+  for (const n of el.childNodes) { if (n.nodeType === 3 && n.textContent.trim()) { node = n; break } }
+  if (!node) return
+  const orig = node.textContent
+  const glyphs = '0123456789.#%&/*+'
+  const t0 = performance.now(), dur = 520
+  function step(now) {
+    const k = Math.min(1, (now - t0) / dur)
+    if (k >= 1) { node.textContent = orig; return }
+    let out = ''
+    for (let i = 0; i < orig.length; i++) {
+      const ch = orig[i]
+      if (ch === ' ' || ch === '.' || (i === 0 && ch === 'v')) out += ch
+      else out += Math.random() < k ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]
+    }
+    node.textContent = out
+    requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 function setupReveal() {
   const doc = document.querySelector('.vp-doc')
   if (!doc || doc === revealDoc) return
   if (revealIO) { revealIO.disconnect(); revealIO = null }
   revealDoc = doc
   if (isReduced()) return
-  const hs = Array.prototype.slice.call(doc.querySelectorAll('h2'))
-  if (!hs.length) return
+  if (doc.classList.contains('_faq')) return // FAQ 用折叠，不做模糊显现
+  const isChangelog = doc.classList.contains('_changelog')
+  const hs2 = Array.prototype.slice.call(doc.querySelectorAll('h2'))
+  if (!hs2.length) return
+  const reveal = function (h) {
+    h.classList.add('tt-in')
+    if (isChangelog) scrambleHeading(h)
+  }
   revealIO = new IntersectionObserver(function (entries) {
     for (let i = 0; i < entries.length; i++) {
       const en = entries[i]
       if (en.isIntersecting || en.boundingClientRect.top < 0) {
-        en.target.classList.add('tt-in')
+        reveal(en.target)
         revealIO.unobserve(en.target)
       }
     }
   }, { threshold: 0.01, rootMargin: '0px 0px -5% 0px' })
   const vh = window.innerHeight
-  for (let i = 0; i < hs.length; i++) {
-    const h = hs[i]
+  for (let i = 0; i < hs2.length; i++) {
+    const h = hs2[i]
     if (h.classList.contains('tt-in')) continue
     h.classList.add('tt-rv')
-    if (h.getBoundingClientRect().top < vh * 0.96) h.classList.add('tt-in')
+    if (h.getBoundingClientRect().top < vh * 0.96) reveal(h)
     else revealIO.observe(h)
   }
 }
 
-// ───────────────────────── 7. Docs: Back to top (progress ring) ─────────────────────────
+// ───────────────────────── 7. Docs: Back to top + 顶部进度条 ─────────────────────────
 let backBtn = null, backProg = null, backLen = 0
+let progEl = null
+
 function ensureBackTop() {
-  if (backBtn) return
+  if (backBtn || typeof document === 'undefined') return
   const b = document.createElement('button')
   b.type = 'button'
   b.className = 'tt-backtop'
@@ -350,28 +422,345 @@ function ensureBackTop() {
   backProg.style.strokeDasharray = backLen.toFixed(1)
   backProg.style.strokeDashoffset = backLen.toFixed(1)
 }
+function ensureProgress() {
+  if (progEl || typeof document === 'undefined') return
+  progEl = document.createElement('div')
+  progEl.id = 'tt-progress'
+  progEl.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(progEl)
+}
 function updateBackTop() {
   if (!backBtn) return
-  const isDoc = !document.querySelector('.VPHome') && !!document.querySelector('.vp-doc h2')
+  const isDoc = !document.querySelector('.VPHome') && !!document.querySelector('.vp-doc h2') && !document.querySelector('.tt-404')
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
   const p = clamp(window.scrollY / max, 0, 1)
   backBtn.classList.toggle('is-shown', isDoc && window.scrollY > 220)
   if (backProg) backProg.style.strokeDashoffset = (backLen * (1 - p)).toFixed(1)
+  if (progEl) {
+    progEl.classList.toggle('is-on', isDoc && window.scrollY > 40)
+    if (isDoc) progEl.style.transform = 'scaleX(' + p.toFixed(4) + ')'
+  }
 }
 
-// ───────────────────────── 8. Docs init / page sync ─────────────────────────
-function initDocsNow() {
-  if (typeof document !== 'undefined' && document.readyState !== 'complete') { afterReady(initDocsNow); return }
-  if (document.querySelector('.VPHome')) return
-  const doc = document.querySelector('.vp-doc')
-  if (!doc) return
-  ensureBeam(doc)
-  setupReveal()
-  ensureBackTop()
-  updateBeam()
-  updateBackTop()
+// ───────────────────────── 8. FAQ 手风琴 ─────────────────────────
+function setupFaq(doc) {
+  if (!doc || doc.dataset.ttFaq) return
+  doc.dataset.ttFaq = '1'
+  const h2s = Array.prototype.slice.call(doc.querySelectorAll('h2')).filter(function (h) { return !h.closest('.tt-faq-panel') })
+  h2s.forEach(function (h, idx) {
+    h.classList.add('tt-faq-q')
+    h.setAttribute('role', 'button')
+    h.setAttribute('tabindex', '0')
+    h.setAttribute('aria-expanded', 'false')
+    const panel = document.createElement('div')
+    panel.className = 'tt-faq-panel'
+    const inner = document.createElement('div')
+    inner.className = 'tt-faq-inner'
+    panel.appendChild(inner)
+    let n = h.nextSibling
+    while (n && !(n.nodeType === 1 && n.tagName === 'H2')) {
+      const next = n.nextSibling
+      inner.appendChild(n)
+      n = next
+    }
+    h.parentNode.insertBefore(panel, h.nextSibling)
+    const toggle = function () {
+      const open = !h.classList.contains('is-open')
+      h.classList.toggle('is-open', open)
+      h.setAttribute('aria-expanded', open ? 'true' : 'false')
+    }
+    h.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('.header-anchor')) return; toggle() })
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } })
+    if (idx === 0) { h.classList.add('is-open'); h.setAttribute('aria-expanded', 'true') }
+  })
 }
 
+// ───────────────────────── 9. 首页第二屏：滚动显现 + 数字滚动 ─────────────────────────
+let homeIO = null, countIO = null
+
+function setupHomeFx() {
+  if (typeof document === 'undefined') return
+  const root = document.querySelector('.tt-home-content')
+  if (!root) return
+  const reduced = isReduced()
+
+  // 滚动显现
+  if (homeIO) { homeIO.disconnect(); homeIO = null }
+  const els = Array.prototype.slice.call(root.querySelectorAll('.tt-rv-auto'))
+  if (!reduced && els.length) {
+    els.forEach(function (el) { if (!el.classList.contains('tt-rv')) el.classList.add('tt-rv') })
+    homeIO = new IntersectionObserver(function (entries) {
+      for (let i = 0; i < entries.length; i++) {
+        const en = entries[i]
+        if (en.isIntersecting || en.boundingClientRect.top < 0) {
+          en.target.classList.add('tt-in')
+          homeIO.unobserve(en.target)
+        }
+      }
+    }, { threshold: 0.05, rootMargin: '0px 0px -6% 0px' })
+    const vh = window.innerHeight
+    els.forEach(function (el) {
+      if (el.classList.contains('tt-in')) return
+      if (el.getBoundingClientRect().top < vh * 0.94) el.classList.add('tt-in')
+      else homeIO.observe(el)
+    })
+  }
+
+  // 数字滚动
+  const nums = Array.prototype.slice.call(root.querySelectorAll('.tt-num[data-count]')).filter(function (n) { return !n.dataset.ttCounting })
+  if (!nums.length) return
+  if (reduced) { nums.forEach(function (n) { n.dataset.ttCounting = '1'; n.textContent = n.dataset.count }); return }
+  nums.forEach(function (n) { n.dataset.ttCounting = '1' })
+  if (countIO) countIO.disconnect()
+  countIO = new IntersectionObserver(function (entries) {
+    for (let i = 0; i < entries.length; i++) {
+      const en = entries[i]
+      if (!en.isIntersecting) continue
+      countIO.unobserve(en.target)
+      runCount(en.target)
+    }
+  }, { threshold: 0.35 })
+  nums.forEach(function (n) { n.textContent = '0'; countIO.observe(n) })
+}
+function runCount(el) {
+  const target = parseFloat(el.dataset.count) || 0
+  const dur = 1150
+  const t0 = performance.now()
+  function step(now) {
+    const k = Math.min(1, (now - t0) / dur)
+    const eased = 1 - Math.pow(1 - k, 3)
+    el.textContent = String(Math.round(target * eased))
+    if (k < 1) requestAnimationFrame(step)
+    else el.textContent = String(target)
+  }
+  requestAnimationFrame(step)
+}
+function scheduleHomeFx() {
+  setupHomeFx()
+  requestAnimationFrame(setupHomeFx)
+  setTimeout(setupHomeFx, 180)
+  setTimeout(setupHomeFx, 500)
+}
+function stopHomeFx() {
+  if (homeIO) { homeIO.disconnect(); homeIO = null }
+  if (countIO) { countIO.disconnect(); countIO = null }
+}
+
+// ───────────────────────── 10. Custom cursor ─────────────────────────
+let curRoot = null, curPos = { x: 0, y: 0 }, curTarget = { x: 0, y: 0 }, curRaf = 0, curActive = false
+function setupCursor() {
+  if (typeof document === 'undefined') return
+  if (!finePointer() || isReduced()) return
+  curRoot = document.createElement('div')
+  curRoot.className = 'tt-cursor'
+  curRoot.setAttribute('aria-hidden', 'true')
+  curRoot.innerHTML = '<div class="tt-cursor-ring"></div><div class="tt-cursor-dot"></div>'
+  document.body.appendChild(curRoot)
+  window.addEventListener('pointermove', function (e) {
+    const active = e.pointerType !== 'touch'
+    curRoot.classList.toggle('is-on', active)
+    if (!active) return
+    const t = e.target && e.target.closest ? e.target.closest('a, button, .tt-card, .tt-shot, .tt-dl-btn, summary, input, textarea, select') : null
+    curRoot.classList.toggle('is-hover', !!t)
+  }, { passive: true })
+  document.documentElement.addEventListener('pointerleave', function () { curRoot.classList.remove('is-on') }, { passive: true })
+  document.documentElement.addEventListener('pointerenter', function () { curRoot.classList.add('is-on') }, { passive: true })
+}
+function updateCursor(e) {
+  if (!curRoot) return
+  curTarget.x = e.clientX; curTarget.y = e.clientY
+  if (!curActive) {
+    curActive = true
+    curPos.x = e.clientX; curPos.y = e.clientY
+    curRoot.style.transform = 'translate3d(' + curPos.x + 'px,' + curPos.y + 'px,0)'
+    curRaf = requestAnimationFrame(loopCursor)
+  }
+}
+function loopCursor() {
+  curPos.x += (curTarget.x - curPos.x) * 0.22
+  curPos.y += (curTarget.y - curPos.y) * 0.22
+  if (curRoot) curRoot.style.transform = 'translate3d(' + curPos.x.toFixed(1) + 'px,' + curPos.y.toFixed(1) + 'px,0)'
+  curRaf = requestAnimationFrame(loopCursor)
+}
+
+// ───────────────────────── 11. 路由切换幕布 ─────────────────────────
+let veil = null, veilTimer = 0
+function ensureVeil() {
+  if (veil || typeof document === 'undefined') return
+  veil = document.createElement('div')
+  veil.id = 'tt-veil'
+  veil.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(veil)
+}
+export function veilCover() {
+  ensureVeil()
+  if (!veil || isReduced()) return
+  clearTimeout(veilTimer)
+  veil.classList.remove('is-reveal')
+  veil.classList.add('is-cover')
+}
+export function veilReveal() {
+  if (!veil || isReduced()) return
+  veil.classList.add('is-reveal')
+  clearTimeout(veilTimer)
+  veilTimer = setTimeout(function () {
+    if (!veil) return
+    veil.style.transition = 'none'
+    veil.classList.remove('is-cover', 'is-reveal')
+    void veil.offsetWidth
+    veil.style.transition = ''
+  }, 420)
+}
+
+// ───────────────────────── 12. 404 粒子 ─────────────────────────
+let p404 = null
+function build404() {
+  if (typeof document === 'undefined') return false
+  if (document.querySelector('.tt-404')) return true
+  const host = document.querySelector('.VPPage') || document.querySelector('.VPContent')
+  if (!host) return false
+  host.innerHTML = '<div class="tt-404"><canvas id="tt-404-canvas" aria-hidden="true"></canvas><p class="tt-kicker">404 · LOST SIGNAL</p><h1>这一页走丢了</h1><p>它可能已经搬到别的版本，或者链接打错了一个字。<br>点一下下面的粒子，让它们重新聚成 404。</p><div class="tt-404-actions"><a class="tt-dl-btn" href="./">回到首页</a><a class="tt-dl-alt" href="guide.html">看看使用指南</a></div></div>'
+  return true
+}
+function start404() {
+  if (p404 || typeof document === 'undefined') return
+  const root = document.querySelector('.tt-404')
+  const canvas = document.getElementById('tt-404-canvas')
+  if (!root || !canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const state = { root: root, canvas: canvas, ctx: ctx, w: 0, h: 0, dpr: 1, parts: [], pointer: { x: -9999, y: -9999 }, reduced: isReduced(), raf: 0 }
+  p404 = state
+  const seed = function () {
+    const oc = document.createElement('canvas')
+    oc.width = state.w; oc.height = state.h
+    const octx = oc.getContext('2d')
+    octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'
+    const fs = Math.min(state.w * 0.36, state.h * 0.66, 320)
+    octx.font = '700 ' + fs + 'px "Space Grotesk", Inter, sans-serif'
+    octx.fillText('404', state.w / 2, state.h / 2)
+    const data = octx.getImageData(0, 0, state.w, state.h).data
+    const pts = []
+    const step = Math.max(4, Math.round(fs / 38))
+    for (let y = 0; y < state.h; y += step) for (let x = 0; x < state.w; x += step) if (data[(y * state.w + x) * 4 + 3] > 128) pts.push({ x: x, y: y })
+    for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp }
+    const cap = Math.min(pts.length, 950)
+    state.parts = pts.slice(0, cap).map(function (p) {
+      return { hx: p.x, hy: p.y, x: p.x + (Math.random() - 0.5) * state.w * 0.9, y: p.y + (Math.random() - 0.5) * state.h * 0.9, vx: 0, vy: 0 }
+    })
+  }
+  const resize = function () {
+    const r = root.getBoundingClientRect()
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2)
+    state.w = Math.max(240, Math.round(r.width)); state.h = Math.max(260, Math.round(r.height))
+    canvas.width = Math.floor(state.w * state.dpr); canvas.height = Math.floor(state.h * state.dpr)
+    canvas.style.width = state.w + 'px'; canvas.style.height = state.h + 'px'
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0)
+    seed()
+  }
+  state.onResize = resize
+  state.onMove = function (e) { const r = root.getBoundingClientRect(); state.pointer.x = e.clientX - r.left; state.pointer.y = e.clientY - r.top }
+  state.onLeave = function () { state.pointer.x = -9999; state.pointer.y = -9999 }
+  state.onDown = function (e) {
+    if (state.reduced) return
+    const r = root.getBoundingClientRect()
+    const cx = e.clientX - r.left, cy = e.clientY - r.top
+    for (const p of state.parts) {
+      const dx = p.x - cx, dy = p.y - cy
+      const d = Math.sqrt(dx * dx + dy * dy) + 10
+      const f = 900 / (d + 70)
+      p.vx += (dx / d) * f * 20; p.vy += (dy / d) * f * 20
+    }
+  }
+  resize()
+  window.addEventListener('resize', state.onResize, { passive: true })
+  root.addEventListener('pointermove', state.onMove, { passive: true })
+  root.addEventListener('pointerleave', state.onLeave, { passive: true })
+  root.addEventListener('pointerdown', state.onDown, { passive: true })
+  let last = performance.now()
+  const loop = function (now) {
+    if (!p404) return
+    state.raf = requestAnimationFrame(loop)
+    if (document.hidden) { last = now; return }
+    const dt = Math.min(0.04, (now - last) / 1000 || 0.016); last = now
+    ctx.clearRect(0, 0, state.w, state.h)
+    for (let i = 0; i < state.parts.length; i++) {
+      const p = state.parts[i]
+      if (!state.reduced) {
+        p.vx += (p.hx - p.x) * 14 * dt
+        p.vy += (p.hy - p.y) * 14 * dt
+        const px = p.x - state.pointer.x, py = p.y - state.pointer.y
+        const pd2 = px * px + py * py
+        if (pd2 < 6400 && pd2 > 0.01) {
+          const pd = Math.sqrt(pd2)
+          const f = (1 - pd / 80) * 1400 * dt
+          p.vx += (px / pd) * f; p.vy += (py / pd) * f
+        }
+        p.vx *= Math.exp(-3.4 * dt); p.vy *= Math.exp(-3.4 * dt)
+        p.x += p.vx * dt; p.y += p.vy * dt
+      } else { p.x = p.hx; p.y = p.hy }
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'
+      ctx.fillRect(p.x - 1.1, p.y - 1.1, 2.2, 2.2)
+    }
+  }
+  state.raf = requestAnimationFrame(loop)
+}
+function stop404() {
+  if (!p404) return
+  const s = p404
+  p404 = null
+  cancelAnimationFrame(s.raf)
+  window.removeEventListener('resize', s.onResize)
+  if (s.root) {
+    s.root.removeEventListener('pointermove', s.onMove)
+    s.root.removeEventListener('pointerleave', s.onLeave)
+    s.root.removeEventListener('pointerdown', s.onDown)
+  }
+}
+
+// ───────────────────────── 13. Footer live bar ─────────────────────────
+let livebar = null, liveTimer = 0
+function updateLiveClock() {
+  const el = document.querySelector('.tt-live-clock')
+  if (!el) return
+  const d = new Date()
+  const p = function (n) { return String(n).padStart(2, '0') }
+  el.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds())
+}
+function ensureLivebar() {
+  if (typeof document === 'undefined') return
+  const c = document.querySelector('.VPFooter .container')
+  if (!c) return
+  if (!document.body.contains(livebar)) {
+    livebar = document.createElement('p')
+    livebar.className = 'tt-livebar'
+    livebar.innerHTML = '<span>Time Tracker <b>v3.0.1</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span>'
+    c.appendChild(livebar)
+  }
+  updateLiveClock()
+  if (!liveTimer) liveTimer = setInterval(updateLiveClock, 1000)
+}
+
+// ───────────────────────── 14. 首屏视觉：桌面 Sparkles / 移动端点阵时钟 ─────────────────────────
+function syncHomeVisuals() {
+  if (typeof document === 'undefined') return
+  const home = !!document.querySelector('.VPHome') && !document.querySelector('.tt-404')
+  if (!home) { stopHeroSparkles(); stopMobileHero(); return }
+  if (window.matchMedia('(max-width: 768px)').matches) {
+    stopHeroSparkles()
+    startMobileHero()
+  } else {
+    stopMobileHero()
+    startHeroSparkles()
+  }
+}
+function updateMobileHeroFade() {
+  const c = document.getElementById('tt-mobile-hero')
+  if (!c) return
+  c.classList.toggle('is-faded', window.scrollY > window.innerHeight * 0.34)
+}
+
+// ───────────────────────── 15. 滚动 / 缩放 ─────────────────────────
 let scrollRaf = 0
 function onScrollTick() {
   if (scrollRaf) return
@@ -379,37 +768,102 @@ function onScrollTick() {
     scrollRaf = 0
     updateBeam()
     updateBackTop()
+    updateMobileHeroFade()
   })
 }
-
-function onResize() {
+function onResizeFx() {
   if (sparkCanvas) resizeSpark()
   if (dotCanvas) resizeDotGrid()
   if (hs) measureHeroSparkles()
+  syncHomeVisuals()
+  scheduleHomeFx()
   onScrollTick()
 }
 
+// ───────────────────────── 16. 全局初始化 / 页面同步 ─────────────────────────
+function onDocClick(e) {
+  const c = e.target && e.target.closest ? e.target.closest('.tt-copy') : null
+  if (!c) return
+  const text = c.getAttribute('data-copy') || ''
+  const done = function () {
+    c.classList.add('is-copied')
+    const old = c.textContent
+    c.textContent = '已复制'
+    clearTimeout(c._ttCopy)
+    c._ttCopy = setTimeout(function () { c.classList.remove('is-copied'); c.textContent = old }, 1600)
+  }
+  const fallback = function () {
+    const ta = document.createElement('textarea')
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'
+    document.body.appendChild(ta); ta.select()
+    try { document.execCommand('copy') } catch (err) {}
+    ta.remove(); done()
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback)
+  else fallback()
+}
+
 function initFx() {
-  if (inited) return
+  if (inited || typeof window === 'undefined') return
   inited = true
   window.addEventListener('pointerdown', onSparkClick, true)
-  window.addEventListener('pointermove', onSpecularMove, { passive: true })
-  window.addEventListener('pointermove', onDotMove, { passive: true })
+  window.addEventListener('pointermove', onPointerFeatures, { passive: true })
+  window.addEventListener('pointerout', onPointerOut, true)
   window.addEventListener('pointerdown', onDotDown, { passive: true })
   document.documentElement.addEventListener('pointerleave', onDotLeave, { passive: true })
+  document.addEventListener('click', onDocClick)
   window.addEventListener('scroll', onScrollTick, { passive: true })
-  window.addEventListener('resize', onResize, { passive: true })
-  document.addEventListener('visibilitychange', function () {})
+  window.addEventListener('resize', onResizeFx, { passive: true })
   setupSpark()
+  setupCursor()
+  ensureVeil()
+  ensureProgress()
+  ensureBackTop()
+}
+
+function initDocsNow() {
+  if (typeof document !== 'undefined' && document.readyState !== 'complete') { afterReady(initDocsNow); return }
+  if (document.querySelector('.VPHome') || document.querySelector('.tt-404')) return
+  const doc = document.querySelector('.vp-doc')
+  if (!doc) return
+  ensureBeam(doc)
+  setupReveal()
+  if (doc.classList.contains('_faq')) setupFaq(doc)
+  ensureBackTop()
+  ensureLivebar()
+  updateBeam()
+  updateBackTop()
 }
 
 export function refreshFx(isHomeArg) {
   if (typeof window === 'undefined') return
   if (!inited) initFx()
+  ensureVeil(); ensureProgress(); ensureBackTop(); ensureLivebar()
+
+  let is404 = !!document.querySelector('.tt-404')
   const home = typeof isHomeArg === 'boolean' ? isHomeArg : !!document.querySelector('.VPHome')
+  if (!is404 && !home && !document.querySelector('.vp-doc')) {
+    // 404 路由：VitePress 的 404.md lean 水合会丢掉静态 HTML，这里自行补上内容
+    setTimeout(function () {
+      if (document.querySelector('.VPHome') || document.querySelector('.vp-doc') || document.querySelector('.tt-404')) return
+      if (build404()) refreshFx(false)
+    }, 100)
+  }
+
+  if (is404) {
+    stopHeroSparkles(); stopMobileHero(); stopHomeFx()
+    if (dotCanvas) { dotActive = false; dotCanvas.classList.remove('is-on'); dotWaves = []; dotPointer.active = false; if (dotCtx) dotCtx.clearRect(0, 0, dotW, dotH) }
+    if (backBtn) backBtn.classList.remove('is-shown')
+    if (progEl) progEl.classList.remove('is-on')
+    if (revealIO) { revealIO.disconnect(); revealIO = null }
+    revealDoc = null
+    start404()
+    updateBackTop()
+    return
+  }
+  stop404()
 
   if (home) {
-    // 首页：隐藏点阵背景，启动 Sparkles
     if (dotCanvas) {
       dotActive = false
       dotCanvas.classList.remove('is-on')
@@ -418,11 +872,14 @@ export function refreshFx(isHomeArg) {
       if (dotCtx) dotCtx.clearRect(0, 0, dotW, dotH)
     }
     if (backBtn) backBtn.classList.remove('is-shown')
+    if (progEl) progEl.classList.remove('is-on')
     if (revealIO) { revealIO.disconnect(); revealIO = null }
     revealDoc = null
-    startHeroSparkles()
+    syncHomeVisuals()
+    scheduleHomeFx()
   } else {
-    stopHeroSparkles()
+    stopHeroSparkles(); stopMobileHero()
+    stopHomeFx()
     setupDotGrid()
     dotCanvas.classList.add('is-on')
     dotActive = true
@@ -434,6 +891,7 @@ export function refreshFx(isHomeArg) {
   }
   updateBackTop()
   updateBeam()
+  updateMobileHeroFade()
 }
 
 export function initFxOnce() {
