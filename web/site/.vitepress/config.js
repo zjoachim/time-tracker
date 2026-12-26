@@ -12,9 +12,8 @@ export default defineConfig({
 
   vite: {
     build: {
-      rollupOptions: {
-        external: [/^https:\/\/unpkg\.com\/three.*/]
-      }
+      // three 的 chunk 接近 800KB，放宽体积告警阈值（它只在首页按需加载）
+      chunkSizeWarningLimit: 1200,
     }
   },
 

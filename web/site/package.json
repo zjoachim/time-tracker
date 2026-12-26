@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "vitepress": "^1.6.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   }
 }

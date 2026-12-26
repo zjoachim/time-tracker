@@ -59,3 +59,5 @@ v3/build*/
 
 # 站点随仓库一起提交（web/site）；杂/ 只在本地
 杂/
+# hero 改造前的本地备份（不入库）
+web/site/.hero-backup-*/
