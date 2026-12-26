@@ -93,7 +93,7 @@ hero:
 
 <div class="tt-home-content">
 
-  <section class="tt-section" id="features">
+  <section class="tt-section tt-panel" id="features">
     <div class="tt-wrap">
       <p class="tt-kicker">FEATURES</p>
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
@@ -148,7 +148,8 @@ hero:
     </div>
   </section>
 
-  <section class="tt-section tt-metrics-section" id="numbers">
+  <section class="tt-section tt-metrics-section tt-panel" id="numbers">
+    <div class="tt-kinetic" aria-hidden="true"><div class="tt-kinetic-track"><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span></div></div>
     <div class="tt-wrap">
       <p class="tt-kicker">NUMBERS</p>
       <h2 class="tt-h2 tt-rv-auto">50MB 的原生窗口，比上一代轻 7 倍</h2>
@@ -171,29 +172,54 @@ hero:
           <p>安装包</p><small>解压即用，不写注册表</small>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="tt-section" id="screens">
-    <div class="tt-wrap">
-      <p class="tt-kicker">SCREENS</p>
-      <h2 class="tt-h2 tt-rv-auto">原生窗口，深色自绘</h2>
-      <p class="tt-lead tt-rv-auto">9 个页面共用一套设计令牌。以下为示例数据实机渲染。</p>
-      <div class="tt-shots">
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/overview.png" alt="概览页" width="900" height="680" loading="lazy"><figcaption>概览<small>今日总时长 · 分类胶囊 · 应用排行</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/cumulative.png" alt="累计页" width="900" height="680" loading="lazy"><figcaption>累计<small>跨天排行 · 占比 · 进度条</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/chart.png" alt="图表页" width="900" height="680" loading="lazy"><figcaption>图表<small>环形图 + 柱状图 · 今日 / 累计</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/hours.png" alt="时段页" width="900" height="680" loading="lazy"><figcaption>时段<small>24 小时分布 · 7 天热力图</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/trend.png" alt="趋势页" width="900" height="680" loading="lazy"><figcaption>趋势<small>单应用近 14 天折线</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/category.png" alt="分类页" width="900" height="680" loading="lazy"><figcaption>分类<small>未分类 / 工作 / 学习 / 娱乐 / 社交 / 其他</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/history.png" alt="历史页" width="900" height="680" loading="lazy"><figcaption>历史<small>最近 30 天 · 选中看明细</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/pomodoro.png" alt="番茄钟页" width="900" height="680" loading="lazy"><figcaption>番茄钟<small>25 / 5 分钟，完成数累计</small></figcaption></figure>
-        <figure class="tt-shot tt-rv-auto"><img src="./shots/settings.png" alt="设置页" width="900" height="680" loading="lazy"><figcaption>设置<small>数据位置 · 预算 · 采集参数</small></figcaption></figure>
+      <div class="tt-mem-bars tt-rv-auto" aria-label="常驻内存对比：Time Tracker v3 约 50MB，上一代 v2 约 360MB">
+        <div class="tt-mem-row"><span class="tt-mem-name">Time Tracker v3</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:13.9%"></i></span><b class="tt-mem-val">50 MB</b></div>
+        <div class="tt-mem-row"><span class="tt-mem-name">上一代 v2</span><span class="tt-mem-track"><i class="tt-mem-fill" style="--w:100%"></i></span><b class="tt-mem-val">360 MB</b></div>
       </div>
     </div>
   </section>
 
-  <section class="tt-section tt-download-section" id="download">
+  <section class="tt-section tt-showcase-section tt-panel" id="screens">
+    <div class="tt-wrap">
+      <div class="tt-show-head">
+        <div class="tt-show-intro">
+          <p class="tt-kicker">SCREENS</p>
+          <h2 class="tt-h2 tt-rv-auto">原生窗口，深色自绘</h2>
+          <p class="tt-lead tt-rv-auto">九个页面共用一套设计令牌。3D 展台自动巡展，也可以点左侧页面名、左右拖拽或按方向键切换。截图均为示例数据实机渲染。</p>
+        </div>
+        <div class="tt-show-meta" aria-hidden="true"><span class="tt-show-count"><b id="tt-show-current">01</b><i>/ 09</i></span><span class="tt-show-name" id="tt-show-name">概览</span></div>
+      </div>
+      <div class="tt-showcase">
+        <div class="tt-show-nav" role="tablist" aria-label="应用页面切换" aria-orientation="vertical">
+          <button class="tt-show-tab is-active" type="button" role="tab" aria-selected="true" tabindex="0" data-slide="0"><span class="tt-show-idx">01</span><span>概览</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="1"><span class="tt-show-idx">02</span><span>累计</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="2"><span class="tt-show-idx">03</span><span>图表</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="3"><span class="tt-show-idx">04</span><span>时段</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="4"><span class="tt-show-idx">05</span><span>趋势</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="5"><span class="tt-show-idx">06</span><span>分类</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="6"><span class="tt-show-idx">07</span><span>历史</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="7"><span class="tt-show-idx">08</span><span>番茄钟</span></button>
+          <button class="tt-show-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-slide="8"><span class="tt-show-idx">09</span><span>设置</span></button>
+        </div>
+        <div class="tt-stage" tabindex="0" role="group" aria-roledescription="3D 截图轮播" aria-label="应用界面截图，可左右拖拽或按方向键切换">
+          <div class="tt-shots" id="tt-shots">
+            <figure class="tt-shot is-active"><img src="./shots/overview.png" alt="概览页" width="900" height="680" loading="lazy" decoding="async"><figcaption>概览<small>今日总时长 · 分类胶囊 · 应用排行</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/cumulative.png" alt="累计页" width="900" height="680" loading="lazy" decoding="async"><figcaption>累计<small>跨天排行 · 占比 · 进度条</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/chart.png" alt="图表页" width="900" height="680" loading="lazy" decoding="async"><figcaption>图表<small>环形图 + 柱状图 · 今日 / 累计</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/hours.png" alt="时段页" width="900" height="680" loading="lazy" decoding="async"><figcaption>时段<small>24 小时分布 · 7 天热力图</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/trend.png" alt="趋势页" width="900" height="680" loading="lazy" decoding="async"><figcaption>趋势<small>单应用近 14 天折线</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/category.png" alt="分类页" width="900" height="680" loading="lazy" decoding="async"><figcaption>分类<small>未分类 / 工作 / 学习 / 娱乐 / 社交 / 其他</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/history.png" alt="历史页" width="900" height="680" loading="lazy" decoding="async"><figcaption>历史<small>最近 30 天 · 选中看明细</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/pomodoro.png" alt="番茄钟页" width="900" height="680" loading="lazy" decoding="async"><figcaption>番茄钟<small>25 / 5 分钟，完成数累计</small></figcaption></figure>
+            <figure class="tt-shot"><img src="./shots/settings.png" alt="设置页" width="900" height="680" loading="lazy" decoding="async"><figcaption>设置<small>数据位置 · 预算 · 采集参数</small></figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="tt-show-progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <section class="tt-section tt-download-section tt-panel" id="download">
     <div class="tt-wrap">
       <div class="tt-download-card tt-rv-auto">
         <div class="tt-download-glow" aria-hidden="true"></div>
@@ -215,6 +241,10 @@ hero:
         </dl>
         <p class="tt-dl-note">没有代码签名，所以以 zip 分发避免浏览器拦截；解开就是可执行文件。</p>
       </div>
+      <footer class="tt-deck-footer">
+        <div class="tt-livebar"><span>Time Tracker <b>v3.0.1</b></span><span>本地时间 <b class="tt-live-clock">--:--:--</b></span><span>纯本地 · 不联网</span></div>
+        <p class="tt-deck-copy">Windows 程序使用时间追踪器 · 个人非商业免费使用</p>
+      </footer>
     </div>
   </section>
 

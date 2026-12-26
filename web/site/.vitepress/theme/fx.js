@@ -15,6 +15,7 @@
 //   Uiverse — Back to top (https://uiverse.io/vinodjangid07/afraid-falcon-17)
 
 import { startMobileHero, stopMobileHero } from './hero-mobile.js'
+import { refreshDeck } from './deck.js'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const isReduced = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -91,6 +92,7 @@ function stepSpark(now) {
 
 // ───────────────────────── 2. Pointer features: spotlight + magnetic ─────────────────────────
 let magEl = null
+let tiltEl = null
 function onPointerFeatures(e) {
   const t = e.target
   if (!t || !t.closest) return
@@ -117,6 +119,23 @@ function onPointerFeatures(e) {
     const dx = e.clientX - (r.left + r.width / 2)
     const dy = e.clientY - (r.top + r.height / 2)
     mb.style.translate = clamp(dx * 0.14, -5, 5).toFixed(1) + 'px ' + clamp(dy * 0.28, -4.5, 4.5).toFixed(1) + 'px'
+  }
+
+  // Tilted Card：功能卡随光标做小幅 3D 倾斜（同时驱动 ::before 聚光位置）
+  const card = fine ? t.closest('.tt-bento .tt-card') : null
+  if (card !== tiltEl) {
+    if (tiltEl) { tiltEl.classList.remove('is-tilting'); tiltEl.style.removeProperty('--tt-rx'); tiltEl.style.removeProperty('--tt-ry') }
+    tiltEl = card
+  }
+  if (card) {
+    const cr = card.getBoundingClientRect()
+    if (cr.width && cr.height) {
+      const nx = (e.clientX - cr.left) / cr.width - 0.5
+      const ny = (e.clientY - cr.top) / cr.height - 0.5
+      card.style.setProperty('--tt-rx', (-ny * 9).toFixed(2) + 'deg')
+      card.style.setProperty('--tt-ry', (nx * 12).toFixed(2) + 'deg')
+      card.classList.add('is-tilting')
+    }
   }
 
   onDotMove(e)
@@ -837,7 +856,7 @@ export function refreshFx(isHomeArg) {
   }
 
   if (is404) {
-    stopHeroSparkles(); stopMobileHero(); stopHomeFx()
+    stopHeroSparkles(); stopMobileHero(); stopHomeFx(); refreshDeck(false)
     if (dotCanvas) { dotActive = false; dotCanvas.classList.remove('is-on'); dotWaves = []; dotPointer.active = false; if (dotCtx) dotCtx.clearRect(0, 0, dotW, dotH) }
     if (backBtn) backBtn.classList.remove('is-shown')
     if (progEl) progEl.classList.remove('is-on')
@@ -864,9 +883,11 @@ export function refreshFx(isHomeArg) {
     syncHomeVisuals()
     scheduleHomeFx()
     ensureScrollCue()
+    refreshDeck(true)
   } else {
     stopHeroSparkles(); stopMobileHero()
     stopHomeFx()
+    refreshDeck(false)
     setupDotGrid()
     dotCanvas.classList.add('is-on')
     dotActive = true

@@ -581,3 +581,198 @@ body::after {
   .tt-dl-meta > div { grid-template-columns: 1fr; gap: 2px; }
   .tt-dl-btn { width: 100%; justify-content: center; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   第四批：整屏分页 / 3D 截图展台 / 沉浸式微交互
+   参考：MotionSites / Showreel 的整屏叙事；React Bits Depth Carousel、Tilted Card、
+   Magic Bento、Line Sidebar、Counter；Aceternity Moving Border / Number Ticker。
+   全部原生 CSS / JS 实现，无新增依赖。
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 整屏分页：桌面端一屏一版块，强制吸附，绝不半屏拼接 ── */
+html.tt-deck-on { scroll-snap-type: y mandatory; scroll-behavior: smooth; overflow-x: clip; }
+html.tt-deck-on .VPHome { margin-bottom: 0 !important; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  html.tt-deck-on .VPHero { height: 100svh !important; min-height: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; }
+  html.tt-deck-on .tt-home-content > .tt-panel {
+    height: 100svh; min-height: 0; box-sizing: border-box;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; flex-direction: column; justify-content: center;
+    overflow: hidden; padding-top: 86px; padding-bottom: 32px;
+  }
+  html.tt-deck-on .VPFooter { display: none !important; }
+  html.tt-deck-on .tt-download-section { padding-top: 80px; padding-bottom: 22px; }
+}
+.tt-panel .tt-wrap { position: relative; z-index: 1; width: 100%; }
+.tt-panel .tt-kicker { margin-bottom: 12px; }
+.tt-panel .tt-h2 { font-size: clamp(30px, 3.9vw, 54px); letter-spacing: -.028em; }
+.tt-panel .tt-lead { margin-bottom: 32px; }
+
+/* ── 右侧整页导览 rail（Line Sidebar 思路） ── */
+.tt-deck-rail { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 75; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+.tt-deck-rail.is-on { opacity: 1; pointer-events: auto; }
+.tt-deck-dot { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 34px; height: 24px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: rgba(255,255,255,.35); font: inherit; line-height: 1; }
+.tt-deck-dot-label { position: absolute; right: 34px; top: 50%; transform: translate(8px, -50%); font-size: 11px; letter-spacing: .16em; color: rgba(255,255,255,.8); opacity: 0; white-space: nowrap; pointer-events: none; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+.tt-deck-dot-mark { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.26); transition: width .38s cubic-bezier(.2,.8,.2,1), border-radius .38s ease, background-color .3s ease, box-shadow .3s ease; }
+.tt-deck-dot-num { min-width: 14px; text-align: right; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 9.5px; letter-spacing: .06em; color: rgba(255,255,255,.32); transition: color .3s ease; }
+.tt-deck-dot:hover .tt-deck-dot-mark { background: rgba(255,255,255,.8); }
+.tt-deck-dot:hover .tt-deck-dot-label { opacity: .8; transform: translate(0, -50%); }
+.tt-deck-dot.is-active .tt-deck-dot-mark { width: 20px; border-radius: 4px; background: #fff; box-shadow: 0 0 14px rgba(255,255,255,.6); }
+.tt-deck-dot.is-active .tt-deck-dot-num { color: #fff; }
+.tt-deck-dot.is-active .tt-deck-dot-label { opacity: 1; transform: translate(0, -50%); color: #fff; }
+.tt-deck-dot:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 2px; border-radius: 4px; }
+
+/* ── 功能卡：Tilted Card / Magic Bento（3D 倾斜 + 光标聚光 + 扫光） ── */
+.tt-card {
+  transform: perspective(900px) rotateX(var(--tt-rx, 0deg)) rotateY(var(--tt-ry, 0deg));
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform .34s cubic-bezier(.2,.8,.2,1), translate .35s cubic-bezier(.2,.8,.2,1), border-color .3s ease, background .3s ease, box-shadow .35s ease;
+}
+.tt-card.is-tilting { transition: transform .09s linear, translate .35s cubic-bezier(.2,.8,.2,1), border-color .3s ease, background .3s ease, box-shadow .35s ease; }
+
+/* ── 数字屏：巨型描边跑马灯 + 玻璃数字条 + 内存对比条 ── */
+.tt-metrics-section { overflow: hidden; isolation: isolate; }
+.tt-kinetic { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%); }
+.tt-kinetic-track { display: flex; width: max-content; white-space: nowrap; animation: tt-kinetic-scroll 30s linear infinite; will-change: transform; }
+.tt-kinetic-track span { flex: none; padding-right: .22em; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(140px, 17vw, 270px); line-height: 1; letter-spacing: -.055em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.085); }
+@keyframes tt-kinetic-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tt-metrics-section .tt-metrics { position: relative; z-index: 1; border: 1px solid rgba(255,255,255,.1); border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012)); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 40px 80px -50px rgba(0,0,0,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow: hidden; }
+.tt-metrics-section .tt-metric { padding: 36px 26px 32px; position: relative; }
+.tt-metrics-section .tt-metric:first-child { padding-left: 30px; }
+.tt-metrics-section .tt-num { font-size: clamp(54px, 6.2vw, 104px); font-weight: 500; letter-spacing: -.055em; line-height: .95; background: linear-gradient(180deg, #fff 18%, rgba(255,255,255,.58) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 24px rgba(255,255,255,.16)); }
+.tt-metrics-section .tt-metric-val em { font-size: 15px; color: rgba(255,255,255,.56); letter-spacing: .08em; }
+.tt-metrics-section .tt-metric p { margin-top: 16px; font-size: 14.5px; letter-spacing: .02em; }
+.tt-metrics-section .tt-metric small { display: inline-block; margin-top: 3px; }
+.tt-mem-bars { position: relative; z-index: 1; max-width: 860px; margin: 32px auto 0; display: grid; gap: 13px; }
+.tt-mem-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 72px; align-items: center; gap: 16px; }
+.tt-mem-name { font-size: 13px; color: rgba(255,255,255,.66); letter-spacing: .02em; white-space: nowrap; }
+.tt-mem-track { position: relative; height: 8px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.tt-mem-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(255,255,255,.35), #fff); box-shadow: 0 0 18px rgba(255,255,255,.55); transition: width 1.5s cubic-bezier(.16,1,.3,1) .15s; }
+.tt-mem-row:nth-child(2) .tt-mem-fill { background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.5)); box-shadow: none; transition-delay: .3s; }
+.tt-mem-bars.tt-in .tt-mem-fill { width: var(--w); }
+.tt-mem-val { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 15px; font-weight: 500; text-align: right; color: #fff; letter-spacing: .01em; }
+
+/* ── 截图屏：Depth Carousel（3D 纵深卡片轨道 + 自动巡展 + 拖拽/键盘 + 光标倾斜） ── */
+.tt-showcase-section { overflow: hidden; }
+.tt-show-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+.tt-show-intro { flex: 1; min-width: 0; }
+.tt-show-head .tt-lead { margin-bottom: 6px; max-width: 690px; }
+.tt-show-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 8px; font-family: 'Space Grotesk', Inter, sans-serif; }
+.tt-show-count { display: flex; align-items: baseline; gap: 6px; color: rgba(255,255,255,.46); }
+.tt-show-count b { font-size: clamp(38px, 4vw, 60px); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: #fff; font-variant-numeric: tabular-nums; }
+.tt-show-count i { font-style: normal; font-size: 12px; letter-spacing: .14em; }
+.tt-show-name { font-size: 12px; letter-spacing: .22em; color: rgba(255,255,255,.58); }
+.tt-showcase { position: relative; display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 26px; align-items: center; margin-top: 4px; }
+.tt-showcase::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 214px; z-index: 8; pointer-events: none; background: linear-gradient(90deg, #08080d 62%, rgba(8,8,13,.84) 82%, transparent 100%); }
+.tt-show-nav { display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 9; }
+.tt-show-tab { --tt-near: 0; position: relative; display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 12px; margin: 0; border: 0; border-radius: 10px; background: transparent; color: rgba(255,255,255,.43); font: inherit; font-size: 13.5px; font-weight: 500; letter-spacing: .04em; line-height: 1.25; text-align: left; cursor: pointer; translate: calc(var(--tt-near) * 5px) 0; transition: color .25s ease, background-color .3s ease, translate .18s ease-out; }
+.tt-show-tab:hover { background: rgba(255,255,255,.045); }
+.tt-show-tab.is-active { color: #fff; background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 72%, transparent); }
+.tt-show-tab.is-active::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.75); }
+.tt-show-idx { flex: none; width: 20px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; color: rgba(255,255,255,.3); transition: color .25s ease; }
+.tt-show-tab.is-active .tt-show-idx { color: rgba(255,255,255,.92); }
+.tt-show-tab:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 1px; }
+.tt-stage { position: relative; height: clamp(390px, 57vh, 590px); min-width: 0; perspective: 1600px; outline: none; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.tt-stage.is-dragging { cursor: grabbing; }
+.tt-stage:focus-visible { outline: 1px solid rgba(255,255,255,.4); outline-offset: 6px; border-radius: 24px; }
+.tt-stage::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(78%, 720px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.15) 0%, rgba(255,255,255,.055) 34%, transparent 67%); filter: blur(6px); pointer-events: none; z-index: 0; animation: tt-halo-breathe 5.5s ease-in-out infinite; }
+.tt-stage::after { content: ""; position: absolute; left: 50%; top: 50%; width: min(64%, 570px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 0; background: conic-gradient(from 0deg, transparent 0deg 46deg, rgba(255,255,255,.34) 72deg, transparent 98deg, transparent 226deg, rgba(255,255,255,.2) 252deg, transparent 278deg, transparent 360deg); -webkit-mask-image: radial-gradient(circle, transparent 0 68.5%, #000 69.2% 70%, transparent 70.7%); mask-image: radial-gradient(circle, transparent 0 68.5%, #000 69.2% 70%, transparent 70.7%); animation: tt-halo-spin 16s linear infinite; }
+@keyframes tt-halo-breathe { 0%, 100% { opacity: .6; transform: translate(-50%, -50%) scale(.94); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+@keyframes tt-halo-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.tt-shots { position: relative; display: block; height: 100%; transform-style: preserve-3d; }
+.tt-showcase .tt-shot { position: absolute; left: 50%; top: 50%; width: clamp(300px, 39vw, 560px); aspect-ratio: 900 / 680; margin: 0; padding: 0; border-radius: 18px; border: 1px solid rgba(255,255,255,.12); background: #0d0d15; overflow: hidden; transform-style: preserve-3d; opacity: 0; z-index: 1; pointer-events: none; translate: none !important; will-change: transform, opacity; transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .55s ease, filter .7s ease, border-color .4s ease, box-shadow .5s ease; }
+.tt-showcase .tt-shot img { display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; opacity: 1; pointer-events: none; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .5s ease; }
+.tt-showcase .tt-shot:hover img { transform: scale(1.02); }
+.tt-showcase .tt-shot.is-active { opacity: 1; z-index: 6; pointer-events: auto; border-color: rgba(255,255,255,.3); filter: none; box-shadow: 0 48px 94px -38px rgba(0,0,0,.96), 0 0 84px -30px rgba(255,255,255,.34); transform: translate3d(-50%, -50%, 70px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1); }
+.tt-stage.is-tilting .tt-shot.is-active { transition: transform .09s linear, opacity .55s ease, border-color .4s ease, box-shadow .5s ease; }
+.tt-showcase .tt-shot.is-left { opacity: .46; z-index: 4; filter: brightness(.55) saturate(.5) blur(.3px); transform: translate3d(calc(-50% - clamp(130px, 17vw, 260px)), -50%, -150px) rotateY(26deg) rotateZ(-1.5deg) scale(.72); }
+.tt-showcase .tt-shot.is-right { opacity: .46; z-index: 4; filter: brightness(.55) saturate(.5) blur(.3px); transform: translate3d(calc(-50% + clamp(130px, 17vw, 260px)), -50%, -150px) rotateY(-26deg) rotateZ(1.5deg) scale(.72); }
+.tt-showcase .tt-shot.is-far-left { opacity: .2; z-index: 2; filter: brightness(.38) saturate(.4) blur(1px); transform: translate3d(calc(-50% - clamp(200px, 25vw, 385px)), -50%, -360px) rotateY(34deg) rotateZ(-3deg) scale(.54); }
+.tt-showcase .tt-shot.is-far-right { opacity: .2; z-index: 2; filter: brightness(.38) saturate(.4) blur(1px); transform: translate3d(calc(-50% + clamp(200px, 25vw, 385px)), -50%, -360px) rotateY(-34deg) rotateZ(3deg) scale(.54); }
+.tt-showcase .tt-shot.is-behind { opacity: 0; z-index: 1; transform: translate3d(-50%, -50%, -500px) scale(.42); }
+.tt-showcase .tt-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 3px; padding: 52px 22px 16px; border-top: 0; text-align: left; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.96); background: linear-gradient(to top, rgba(5,5,10,.95) 0%, rgba(5,5,10,.64) 52%, transparent 100%); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .45s ease .12s, transform .45s cubic-bezier(.2,.8,.2,1) .12s; }
+.tt-showcase .tt-shot.is-active figcaption { opacity: 1; transform: none; }
+.tt-showcase .tt-shot figcaption small { font-weight: 400; font-size: 12px; color: rgba(255,255,255,.64); }
+.tt-showcase .tt-shot::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(440px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255,255,255,.22), rgba(255,255,255,.04) 42%, transparent 66%); mix-blend-mode: screen; transition: opacity .3s ease; }
+.tt-stage.is-tilting .tt-shot.is-active::after { opacity: 1; }
+.tt-show-progress { position: relative; height: 1px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.07); overflow: hidden; }
+.tt-show-progress i { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg, rgba(255,255,255,.25), #fff); box-shadow: 0 0 8px rgba(255,255,255,.55); }
+@keyframes tt-show-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ── 下载屏：Moving Border + 铬字流光 + 旋转光束 ── */
+@property --tt-border-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.tt-deck-footer { display: none; }
+.tt-download-section { overflow: hidden; isolation: isolate; }
+.tt-download-section::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(1500px, 120vw); aspect-ratio: 1; z-index: 0; pointer-events: none; transform: translate(-50%, -50%); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 18deg, rgba(255,255,255,.085) 26deg, transparent 38deg, transparent 98deg, rgba(255,255,255,.06) 108deg, transparent 120deg, transparent 176deg, rgba(255,255,255,.085) 186deg, transparent 198deg, transparent 256deg, rgba(255,255,255,.055) 266deg, transparent 278deg, transparent 360deg); -webkit-mask-image: radial-gradient(circle, transparent 0 26%, #000 42%, transparent 68%); mask-image: radial-gradient(circle, transparent 0 26%, #000 42%, transparent 68%); animation: tt-download-rays 34s linear infinite; }
+@keyframes tt-download-rays { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.tt-download-section .tt-wrap { position: relative; z-index: 1; }
+.tt-download-card { z-index: 1; border: 1px solid transparent; background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.018)) padding-box, linear-gradient(#0b0b12, #08080d) padding-box, conic-gradient(from var(--tt-border-angle), rgba(255,255,255,.06) 0deg, rgba(255,255,255,.06) 36deg, rgba(255,255,255,.9) 72deg, rgba(255,255,255,.08) 108deg, rgba(255,255,255,.06) 360deg) border-box; animation: tt-border-spin 6.5s linear infinite; box-shadow: 0 50px 110px -60px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08); }
+@keyframes tt-border-spin { to { --tt-border-angle: 360deg; } }
+.tt-download-card .tt-kicker { color: rgba(255,255,255,.66); }
+.tt-download-card .tt-h2 { font-size: clamp(36px, 4.5vw, 66px); font-weight: 500; letter-spacing: -.035em; background: linear-gradient(100deg, #c2c2d0 0%, #ffffff 24%, #d6d6e2 40%, #ffffff 56%, #c2c2d0 82%, #f4f4fa 100%); background-size: 230% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: tt-chrome-sweep 6.5s linear infinite; }
+@keyframes tt-chrome-sweep { 0% { background-position: 100% 0; } 100% { background-position: -130% 0; } }
+.tt-dl-btn:hover svg { animation: tt-dl-arrow .8s ease-in-out infinite alternate; }
+@keyframes tt-dl-arrow { from { transform: translateY(0); } to { transform: translateY(3px); } }
+html.tt-deck-on .tt-deck-footer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 14px; }
+.tt-deck-footer .tt-livebar { margin: 0; }
+.tt-deck-copy { margin: 4px 0 0; font-size: 11.5px; letter-spacing: .04em; color: rgba(255,255,255,.36); }
+
+/* ── 中等高度桌面（如 1280×720、1366×768）保持单屏不裁切 ── */
+@media (min-width: 1100px) and (max-height: 820px) {
+  html.tt-deck-on .tt-home-content > .tt-panel { padding-top: 78px; padding-bottom: 24px; }
+  .tt-panel .tt-lead { margin-bottom: 24px; }
+  .tt-card { padding: 20px 22px 18px; }
+  .tt-metrics-section .tt-metric { padding: 28px 22px 26px; }
+  .tt-mem-bars { margin-top: 24px; }
+  .tt-showcase { margin-top: 0; }
+  .tt-showcase .tt-shot { width: clamp(300px, 36vw, 520px); }
+  .tt-stage { height: clamp(370px, 55vh, 540px); }
+  .tt-download-section { padding-top: 74px !important; padding-bottom: 16px !important; }
+  .tt-download-card { padding: 40px 32px 30px; }
+  .tt-dl-meta { margin-top: 24px; padding-top: 18px; }
+}
+
+/* ── 窄屏 / 移动端：展台改为横向导航 + 单卡拉远景深，仍保留 3D 展陈与自动/手势切换 ── */
+@media (max-width: 900px) {
+  .tt-show-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .tt-show-meta { flex-direction: row; align-items: baseline; gap: 10px; padding-bottom: 0; }
+  .tt-show-count b { font-size: 32px; }
+  .tt-showcase { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 6px; }
+  .tt-showcase::before { display: none; }
+  .tt-show-nav { flex-direction: row; gap: 4px; width: 100%; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+  .tt-show-nav::-webkit-scrollbar { display: none; }
+  .tt-show-tab { width: auto; flex: none; padding: 8px 11px; gap: 6px; font-size: 12.5px; translate: none !important; }
+  .tt-show-tab.is-active { background: rgba(255,255,255,.11); border-radius: 999px; }
+  .tt-show-tab.is-active::before { display: none; }
+  .tt-show-idx { width: auto; }
+  .tt-stage { width: 100%; height: clamp(270px, 38vh, 400px); }
+  .tt-showcase .tt-shot { width: min(82vw, 430px); }
+  .tt-showcase .tt-shot.is-left { transform: translate3d(calc(-50% - 105px), -50%, -120px) rotateY(23deg) rotateZ(-1.5deg) scale(.74); opacity: .38; }
+  .tt-showcase .tt-shot.is-right { transform: translate3d(calc(-50% + 105px), -50%, -120px) rotateY(-23deg) rotateZ(1.5deg) scale(.74); opacity: .38; }
+  .tt-showcase .tt-shot.is-far-left, .tt-showcase .tt-shot.is-far-right { opacity: 0; }
+  .tt-showcase .tt-shot figcaption { padding: 42px 16px 12px; font-size: 14px; }
+  .tt-showcase .tt-shot figcaption small { font-size: 11.5px; }
+  .tt-metrics-section .tt-mem-bars { max-width: 100%; }
+  .tt-mem-row { grid-template-columns: 106px minmax(0, 1fr) 58px; gap: 10px; }
+  .tt-mem-name { font-size: 12px; }
+  .tt-mem-val { font-size: 13.5px; }
+}
+@media (max-width: 640px) {
+  .tt-show-head .tt-lead { margin-bottom: 4px; }
+  .tt-metrics-section .tt-metric { padding: 24px 20px 22px; }
+  .tt-metrics-section .tt-metric:first-child { padding-left: 20px; }
+  .tt-metrics-section .tt-num { font-size: clamp(48px, 14vw, 72px); }
+  .tt-mem-bars { margin-top: 22px; }
+  .tt-kinetic-track span { font-size: clamp(120px, 34vw, 190px); }
+}
+
+/* ── 减弱动效：保留版式与切换，关闭旋转/跑马灯/解码与过渡 ── */
+@media (prefers-reduced-motion: reduce) {
+  html.tt-deck-on { scroll-behavior: auto; }
+  .tt-kinetic-track, .tt-stage::before, .tt-stage::after, .tt-download-section::before, .tt-download-card, .tt-download-card .tt-h2, .tt-dl-btn:hover svg { animation: none !important; }
+  .tt-card, .tt-showcase .tt-shot, .tt-mem-fill, .tt-show-tab { transition: none !important; }
+  .tt-show-progress { display: none; }
+  .tt-card { transform: none !important; }
+}
+
