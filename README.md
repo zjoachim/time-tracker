@@ -4,7 +4,8 @@
 
 Time Tracker 是一个只在本机运行的 Windows 程序使用时间追踪器，当前主线为 **v4**：Rust 编写、自绘 Win32 GDI 界面，数据只保存在本地 SQLite 数据库中。不联网、不需要账号、不上传使用记录。
 
-**官网：** https://zjoachim.github.io/time-tracker/  
+**官网：** https://zjoachim.github.io/time-tracker/
+
 **下载：** [GitHub Releases](https://github.com/zjoachim/time-tracker/releases/latest) · Windows 10/11 x64 · 单文件绿色版
 
 ## v4 功能

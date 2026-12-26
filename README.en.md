@@ -4,8 +4,9 @@ English | [Chinese](README.md)
 
 Time Tracker is a local-only Windows app usage tracker. The current mainline is **v4**, written in Rust with a custom Win32 GDI interface. All data stays in a local SQLite database: no network connection, no account, and no uploaded usage history.
 
-**Website:** https://zjoachim.github.io/time-tracker/  
-**Download:** [GitHub Releases](https://github.com/zjoachim/time-tracker/releases/latest) · Windows 10/11 x64 | standalone portable executable
+**Website:** https://zjoachim.github.io/time-tracker/
+
+**Download:** [GitHub Releases](https://github.com/zjoachim/time-tracker/releases/latest) | Windows 10/11 x64 | standalone portable executable
 
 ## v4 Features
 
