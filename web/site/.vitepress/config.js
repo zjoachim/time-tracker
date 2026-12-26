@@ -12,7 +12,7 @@ export default defineConfig({
 
   vite: {
     build: {
-      // three 的 chunk 接近 800KB，放宽体积告警阈值（它只在首页按需加载）
+      // three 走本地打包（不再从 unpkg CDN 拉），只在首页按需加载
       chunkSizeWarningLimit: 1200,
     }
   },
@@ -48,3 +48,4 @@ export default defineConfig({
 
   },
 })
+

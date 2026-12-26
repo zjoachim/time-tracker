@@ -1,122 +1,112 @@
+// 原版 hero：三圈倾斜点云环 + 点阵钟面（点状指针、点状轴心、12 个颗粒刻度），纯白 additive。
+// 观感与最初版本保持一致，只做不改画面的底层改进：
+//   · three 从 npm 本地打包（原来是运行时从 unpkg CDN import）
+//   · 三环旋转改成按经过时间计算（原来是每帧 += 常量，120Hz 屏上会 2 倍速）
+//   · setPixelRatio 封顶 2（HiDPI 屏上不发虚）
+//   · 不可见 / 隐藏标签页停掉动画循环；prefers-reduced-motion 只画一帧静帧
 import * as THREE from 'three'
-import { createRings } from './ring.js'
-import { createClock } from './clock.js'
-import { createDust } from './dust.js'
-import { createPost } from './post.js'
 
-let current = null
+let hero = null
 
 export function mountHero() {
-  if (!current) current = new Hero()
-  return current
+  if (!hero) hero = new Hero()
+  return hero
 }
 
 class Hero {
   constructor() {
     this.visible = false
-    this.paused = true
-    this.destroyed = false
+    this.running = false
     this.failed = false
+    this.destroyed = false
     this.inView = true
     this.time = 0
     this.frames = 0
-    this.px = 0
-    this.py = 0
-    this.pointerPower = 0
+    this.last = 0
     this.reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    this._v = new THREE.Vector3()
-    this._pointerWorld = new THREE.Vector3()
     this._stillDrawn = false
-
     this._tick = this._tick.bind(this)
-    this._onResize = this._onResize.bind(this)
-    this._onPointer = this._onPointer.bind(this)
+    this._resize = this._resize.bind(this)
     this._onVisibility = this._onVisibility.bind(this)
-    this._onReducedChange = this._onReducedChange.bind(this)
+    this._onReduced = this._onReduced.bind(this)
     this._onContextLost = this._onContextLost.bind(this)
 
-    this._init()
+    try {
+      this._init()
+    } catch (e) {
+      console.warn('[hero] init failed:', e)
+      this.failed = true
+    }
     if (typeof window !== 'undefined') window.__heroStats = () => this.stats()
   }
 
-  _quality() {
-    const forced = new URLSearchParams(location.search).get('heroq')
-    const coarse = window.matchMedia('(pointer: coarse)').matches
-    if (forced === 'low' || (!forced && (this.software || coarse))) return { rings: 4200, dust: 64, samples: 0 }
-    return { rings: 14000, dust: 128, samples: 4 }
-  }
-
   _init() {
-    try {
-      const canvas = document.createElement('canvas')
-      canvas.id = 'hero-clock-canvas'
-      canvas.setAttribute('aria-hidden', 'true')
-      canvas.style.display = 'none'
-      document.body.prepend(canvas)
-      this.canvas = canvas
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
+    const canvas = renderer.domElement
+    canvas.id = 'hero-clock-canvas'
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.style.display = 'none'
+    document.body.prepend(canvas)
+    this.canvas = canvas
+    this.renderer = renderer
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2)
+    renderer.setPixelRatio(this.dpr)
 
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
-      this.renderer = renderer
-      renderer.setClearColor(0x000000, 0)
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 0.95
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2)
-      renderer.setPixelRatio(this.dpr)
+    const scene = new THREE.Scene()
+    const cam = new THREE.PerspectiveCamera(50, 1, 0.5, 80)
+    cam.position.set(0, 0, 10)
+    this.scene = scene
+    this.cam = cam
 
-      const gl = renderer.getContext()
-      const dbg = gl.getExtension('WEBGL_debug_renderer_info')
-      const rname = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''
-      this.software = /swiftshader|llvmpipe|software|basic render/i.test(rname)
-      const q = this._quality()
+    // ── 以下几何 / 材质参数与最初版本一致 ──
+    function ptsFrom(geo, n) {
+      const src = geo.getAttribute('position')
+      const b = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) { const j = Math.floor(Math.random() * src.count); b[i * 3] = src.getX(j); b[i * 3 + 1] = src.getY(j); b[i * 3 + 2] = src.getZ(j) }
+      return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(b, 3))
+    }
 
-      this.scene = new THREE.Scene()
-      this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80)
-      this.camera.position.set(0, 0, 9.8)
+    const ringGroups = []
+    const ringMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })
+    for (let a = 0; a < 3; a++) {
+      const g = new THREE.Group()
+      const rx = Math.random() * Math.PI * 2
+      const ry = Math.random() * Math.PI * 2
+      const rz = Math.random() * Math.PI * 2
+      g.rotation.set(rx, ry, rz)
+      g.add(new THREE.Points(ptsFrom(new THREE.TorusGeometry(2.3 + a * 0.15, 0.03, 16, 100), 1600), ringMat))
+      scene.add(g)
+      ringGroups.push({ g, rx, ry, rz })
+    }
+    this.ringGroups = ringGroups
 
-      this.rings = createRings(THREE, { count: q.rings })
-      this.scene.add(this.rings.group)
+    const faceGroup = new THREE.Group()
+    scene.add(faceGroup)
+    this.faceGroup = faceGroup
+    const faceMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false })
+    { const h = new THREE.BoxGeometry(0.05, 1.4, 0.05, 2, 12, 2); h.translate(0, 0.7, 0); faceGroup.add(new THREE.Points(ptsFrom(h, 300), faceMat)) }
+    { const m = new THREE.BoxGeometry(0.035, 2.0, 0.035, 2, 14, 2); m.translate(0, 1.0, 0); faceGroup.add(new THREE.Points(ptsFrom(m, 400), faceMat)) }
+    const sp = []
+    sp.push({ g: new THREE.SphereGeometry(0.12, 12, 12), n: 200 })
+    for (let i = 0; i < 12; i++) { const ang = (i / 12) * Math.PI * 2; const s = new THREE.SphereGeometry(i % 3 === 0 ? 0.08 : 0.04, 8, 8); s.translate(Math.cos(ang) * 2.4, Math.sin(ang) * 2.4, 0); sp.push({ g: s, n: i % 3 === 0 ? 100 : 40 }) }
+    { const t = sp.reduce((s, x) => s + x.n, 0); const p = new Float32Array(t * 3); let o = 0; for (const { g, n } of sp) { const sg = ptsFrom(g, n); p.set(sg.getAttribute('position').array, o * 3); o += n } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); faceGroup.add(new THREE.Points(geo, faceMat)) }
+    // ── 原版几何到此为止 ──
 
-      this.clock = createClock(THREE)
-      this.scene.add(this.clock.group)
+    this._resize()
 
-      try {
-        this.dust = createDust(THREE, renderer, { size: q.dust })
-        this.scene.add(this.dust.points)
-      } catch (e) {
-        console.warn('[hero] 流场不可用，跳过：', e && e.message)
-        this.dust = null
-      }
-
-      this.post = createPost(THREE, renderer, this.scene, this.camera, { w: 800, h: 900, samples: q.samples })
-      this.bloom = this.post.bloom
-
-      this._resize()
-
-      window.addEventListener('resize', this._onResize, { passive: true })
-      window.addEventListener('pointermove', this._onPointer, { passive: true })
-      document.addEventListener('visibilitychange', this._onVisibility)
-      this._mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-      this._mq.addEventListener && this._mq.addEventListener('change', this._onReducedChange)
-      canvas.addEventListener('webglcontextlost', this._onContextLost, false)
-      if ('ResizeObserver' in window) {
-        this._ro = new ResizeObserver(this._onResize)
-        this._ro.observe(canvas)
-      }
-      if ('IntersectionObserver' in window) {
-        this._io = new IntersectionObserver((es) => {
-          this.inView = es[0] ? es[0].isIntersecting : true
-          this._sync()
-        })
-        this._io.observe(canvas)
-      }
-    } catch (e) {
-      console.warn('[hero] 初始化失败：', e)
-      this.failed = true
+    window.addEventListener('resize', this._resize, { passive: true })
+    document.addEventListener('visibilitychange', this._onVisibility)
+    this._mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (this._mq.addEventListener) this._mq.addEventListener('change', this._onReduced)
+    canvas.addEventListener('webglcontextlost', this._onContextLost, false)
+    if ('IntersectionObserver' in window) {
+      this._io = new IntersectionObserver((es) => { this.inView = es[0] ? es[0].isIntersecting : true; this._sync() })
+      this._io.observe(canvas)
     }
   }
 
   show() {
-    if (this.failed || !this.renderer || this.destroyed) return
+    if (this.failed || this.destroyed) return
     this.visible = true
     this._stillDrawn = false
     this.canvas.style.display = ''
@@ -136,102 +126,71 @@ class Hero {
     if (this.failed || this.destroyed) return
     const canRun = this.visible && !document.hidden && !this.reduced && this.inView
     if (canRun) {
-      if (this.paused) this._play()
+      if (!this.running) this._play()
     } else {
-      if (!this.paused) this._stop()
+      if (this.running) this._stop()
       if (this.visible && this.reduced && !document.hidden && this.inView && !this._stillDrawn) {
         this._stillDrawn = true
-        this._renderStill()
+        this._apply(0.9)
+        this.renderer.render(this.scene, this.cam)
       }
     }
   }
 
   _play() {
-    this.paused = false
-    this._last = performance.now()
+    this.running = true
+    this.last = performance.now()
     this.renderer.setAnimationLoop(this._tick)
   }
 
   _stop() {
-    this.paused = true
+    this.running = false
     this.renderer.setAnimationLoop(null)
-  }
-
-  _renderStill() {
-    this.time = 3.2
-    this._apply(0)
   }
 
   _tick() {
     const now = performance.now()
-    let dt = (now - this._last) / 1000
-    this._last = now
+    let dt = (now - this.last) / 1000
+    this.last = now
     if (!(dt > 0)) dt = 0.016
     dt = Math.min(dt, 0.05)
     this.time += dt
-    this._apply(dt)
+    this._apply(this.time)
+    this.renderer.render(this.scene, this.cam)
     this.frames++
   }
 
-  _apply(dt) {
-    const t = this.time
-    const pulse = this.clock.update(new Date())
-    this.rings.update(t, 1 + 0.3 * pulse)
-
-    if (this.dust) {
-      this._v.set(this.px, -this.py, 0.5).unproject(this.camera)
-      const dir = this._v.sub(this.camera.position).normalize()
-      const dist = -this.camera.position.z / (dir.z || -1)
-      this._pointerWorld.copy(this.camera.position).addScaledVector(dir, dist)
-      this.dust.compute(dt, t, this._pointerWorld, this.pointerPower)
-      this.pointerPower *= Math.exp(-dt * 0.9)
+  // 原版：每帧 x += 0.002 + i*0.0012，y += 0.003 - i*0.0008，z += 0.0015 + i*0.001
+  // 按 60fps 折算成 rad/s，再用经过时间 t 计算：60Hz 上观感与原版一致，120Hz 不再 2 倍速
+  _apply(t) {
+    const rg = this.ringGroups
+    for (let i = 0; i < rg.length; i++) {
+      const r = rg[i]
+      r.g.rotation.set(
+        r.rx + t * (0.12 + i * 0.072),
+        r.ry + t * (0.18 - i * 0.048),
+        r.rz + t * (0.09 + i * 0.06)
+      )
     }
-
-    if (dt > 0) {
-      const k = 1 - Math.exp(-dt * 3.0)
-      this.camera.position.x += (this.px * 0.85 - this.camera.position.x) * k
-      this.camera.position.y += (-this.py * 0.5 - this.camera.position.y) * k
-      this.camera.lookAt(0, 0, 0)
-    }
-
-    this.post.setTime(t)
-    this.post.composer.render(dt)
+    this.faceGroup.children[0].rotation.z = t * 0.21
+    this.faceGroup.children[1].rotation.z = t * 0.78
   }
 
   _resize() {
     if (!this.renderer || this.failed) return
-    const w = this.canvas.clientWidth || Math.round(window.innerWidth * 0.67)
-    const h = this.canvas.clientHeight || window.innerHeight
-    if (!w || !h) return
+    const canvas = this.canvas
+    const w = canvas.clientWidth || window.innerWidth * 0.67
+    const h = canvas.clientHeight || window.innerHeight
+    this.renderer.setSize(w, h, false)
+    this.cam.aspect = w / Math.max(h, 1)
+    this.cam.updateProjectionMatrix()
     this.w = w
     this.h = h
-    this.renderer.setPixelRatio(this.dpr)
-    this.renderer.setSize(w, h, false)
-    this.camera.aspect = w / h
-    const need = 3.35
-    const half = Math.tan((this.camera.fov * Math.PI) / 360)
-    this.camera.position.z = Math.max(need / half, need / (half * this.camera.aspect)) * 1.04
-    this.camera.updateProjectionMatrix()
-    this.post.setSize(w, h, this.dpr)
-    const scale = this.dpr * (h / 900)
-    this.rings.setPointScale(0.07 * scale)
-    if (this.dust) this.dust.setPointScale(0.08 * scale)
-  }
-
-  _onResize() {
-    this._resize()
-    if (this.reduced && this.visible && !document.hidden) this._renderStill()
-  }
-
-  _onPointer(e) {
-    this.px = (e.clientX / window.innerWidth) * 2 - 1
-    this.py = (e.clientY / window.innerHeight) * 2 - 1
-    this.pointerPower = 1
   }
 
   _onVisibility() { this._sync() }
 
-  _onReducedChange(e) {
+  _onReduced(e) {
     this.reduced = !!e.matches
     this._stillDrawn = false
     this._sync()
@@ -248,32 +207,22 @@ class Hero {
   }
 
   stats() {
-    return {
-      frames: this.frames, time: +this.time.toFixed(2), paused: this.paused, visible: this.visible,
-      dust: !!this.dust, software: this.software, reduced: this.reduced, failed: this.failed,
-      w: this.w, h: this.h, dpr: this.dpr,
-    }
+    return { frames: this.frames, time: +this.time.toFixed(2), running: this.running, visible: this.visible, reduced: this.reduced, failed: this.failed, w: this.w, h: this.h, dpr: this.dpr }
   }
 
   dispose() {
     this._stop()
     this.destroyed = true
-    window.removeEventListener('resize', this._onResize)
-    window.removeEventListener('pointermove', this._onPointer)
+    window.removeEventListener('resize', this._resize)
     document.removeEventListener('visibilitychange', this._onVisibility)
-    this._mq && this._mq.removeEventListener && this._mq.removeEventListener('change', this._onReducedChange)
-    this._ro && this._ro.disconnect()
-    this._io && this._io.disconnect()
-    try { this.post && this.post.dispose() } catch (e) {}
-    this.rings && this.rings.dispose()
-    this.clock && this.clock.dispose()
-    this.dust && this.dust.dispose()
+    if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._onReduced)
+    if (this._io) this._io.disconnect()
     this.scene && this.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose()
       if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose && m.dispose())
     })
     this.renderer && this.renderer.dispose()
     this.canvas && this.canvas.remove()
-    current = null
+    hero = null
   }
 }

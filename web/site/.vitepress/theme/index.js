@@ -9,27 +9,22 @@ export default {
     const state = { mod: null, loading: null }
 
     function isHome() {
-      const p = location.pathname
-      return p === '/' || p === '/index.html' || p === '/time-tracker/' || p === '/time-tracker/index.html'
+      return location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/time-tracker/' || location.pathname === '/time-tracker/index.html'
     }
 
-    function isSmallScreen() {
-      return window.matchMedia('(max-width: 768px)').matches
-    }
-
-    // 只在首页、空闲时加载 three 与 hero 模块；其它页面一个字节都不下
+    // 只在首页、浏览器空闲时加载 hero（three 约 600KB），文档页一个字节都不下
     function ensureHero() {
       if (state.mod) return Promise.resolve(state.mod)
       if (state.loading) return state.loading
       state.loading = import('./hero/boot.js')
         .then((b) => b.loadHero())
         .then((m) => { state.mod = m.mountHero(); return state.mod })
-        .catch((err) => { console.warn('[hero] 加载失败', err); return null })
+        .catch((err) => { console.warn('[hero] load failed', err); return null })
       return state.loading
     }
 
     function showHero() {
-      if (isSmallScreen()) return
+      if (window.matchMedia('(max-width: 768px)').matches) return
       ensureHero().then((h) => { if (h) h.show() })
     }
 
@@ -59,7 +54,7 @@ export default {
       }
     }
 
-    // 首屏：等浏览器空闲再拉 three（约 600KB），不跟正文抢带宽
+    // 首屏：等空闲再拉 three，不跟正文抢带宽
     const idle = window.requestIdleCallback
       ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
       : (fn) => setTimeout(fn, 350)
