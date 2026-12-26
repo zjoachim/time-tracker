@@ -296,7 +296,12 @@ function renderShowcase() {
     t.setAttribute('aria-selected', on ? 'true' : 'false')
     t.tabIndex = on ? 0 : -1
   })
-  if (sc.count) sc.count.textContent = pad2(sc.active + 1)
+  if (sc.count) {
+    sc.count.textContent = pad2(sc.active + 1)
+    sc.count.classList.remove('is-ratchet')
+    void sc.count.offsetWidth
+    sc.count.classList.add('is-ratchet')
+  }
   if (sc.name) sc.name.textContent = sc.labels[sc.active] || ''
   if (sc.stage) {
     sc.stage.classList.remove('is-tilting', 'is-dragging')

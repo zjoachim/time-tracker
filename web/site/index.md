@@ -66,14 +66,14 @@ hero:
 <div class="tt-home-content">
 
   <section class="tt-section tt-panel" id="features" data-no="02">
-    <div class="tt-wrap">
+    <div class="tt-wrap" data-fig="FIG. 02 · FEATURE MATRIX / 06 CHANNELS">
       <p class="tt-kicker">FEATURES</p>
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
       <p class="tt-lead tt-rv-auto">9 个页面、事件驱动采集、SQLite 本地存储。不联网、不登录、不上传，数据只写进你的硬盘。</p>
       <div class="tt-bento">
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M8 4.5v15"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="4.25" width="17.5" height="15.5"/><path d="M9.08 4.25v15.5M14.92 4.25v15.5M3.25 9.42h17.5M3.25 14.58h17.5"/><rect x="11.1" y="10.9" width="1.8" height="1.8" fill="currentColor" stroke="none"/><path d="M1 7h1.25M1 17h1.25M21.75 7H23M21.75 17H23"/></svg></span>
             <h3>9 个页面，一屏总览</h3>
           </div>
           <p>概览、累计、图表、时段、趋势、分类、历史、番茄钟、设置。今日总时长、目标进度、应用排行在主屏一眼看全。</p>
@@ -83,35 +83,35 @@ hero:
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 1.8"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="1.1 2.55"/><path d="M12 12 16.4 8.6"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><path d="M12 2v2.1M22 12h-2.1M12 22v-2.1M2 12h2.1"/></svg></span>
             <h3>事件驱动采集</h3>
           </div>
           <p>前台窗口一换就立即结算，另有 1 秒节拍兜底。UWP 系统应用会穿透到真实进程，同样记得到。</p>
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.25" ry="2.9"/><path d="M4.75 5.5v6.2c0 1.6 3.25 2.9 7.25 2.9s7.25-1.3 7.25-2.9V5.5"/><path d="M4.75 11.7v6.2c0 1.6 3.25 2.9 7.25 2.9s7.25-1.3 7.25-2.9v-6.2"/><ellipse cx="12" cy="5.5" rx="2.6" ry=".95"/><circle cx="7" cy="12" r=".55" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r=".55" fill="currentColor" stroke="none"/><path d="M21.5 9.5h1.25M21.5 13.5h1.25M21.5 17.5h1.25"/></svg></span>
             <h3>本地 SQLite</h3>
           </div>
           <p>应用、天、小时三张表存在 <code>v3.db</code>；数据只在本机，导出 PDF 报告也不经过任何服务器。</p>
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 9.2 12l3.4 3.4L20 7.6"/><path d="M15 7.5h5v5"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.25 17.5a8.75 8.75 0 0 1 17.5 0"/><path d="M12 17.5l4.9-5.4"/><circle cx="12" cy="17.5" r="1.25" fill="currentColor" stroke="none"/><path d="M6.2 11.4l1.2 1.2M17.8 11.4l-1.2 1.2M12 6.7v1.8M3.25 17.5h2.2M18.55 17.5h2.2"/><path d="M8.4 17.5h7.2" stroke-opacity=".4"/></svg></span>
             <h3>每日目标</h3>
           </div>
           <p>概览页大数字下面是预算进度条：没超出是绿，超出整条转红，剩余或超出精确到分钟。超出当天只提醒一次。</p>
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.4 1.6M9.5 3.5h5"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.25" r="7.25"/><circle cx="12" cy="13.25" r="4.8" stroke-dasharray=".55 2.45"/><path d="M12 9.4v3.85l2.7 1.55"/><path d="M9.2 3.25h5.6M12 3.25v2.75M17.9 7.5l1.4-1.4"/><circle cx="12" cy="13.25" r=".85" fill="currentColor" stroke="none"/><path d="M12 19.9v1.35"/></svg></span>
             <h3>番茄钟</h3>
           </div>
           <p>25 分钟专注、5 分钟休息，每 4 个番茄后长休息 15 分钟；切换页面照常倒计时，到点用托盘气泡提醒。</p>
         </article>
         <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
-            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h10l2.5 2.5H20v8.5H4z"/><path d="M8 4.5h6"/></svg></span>
+            <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="7" height="12"/><rect x="14" y="6" width="7" height="12"/><path d="M10 12h4M12.2 10.1 14.1 12l-1.9 1.9"/><path d="M5.4 8.6h2.2M5.4 15.4h2.2M16.4 8.6h2.2M16.4 15.4h2.2"/><path d="M7.5 3.25h9M1 9.5v5M23 9.5v5"/></svg></span>
             <h3>数据位置可搬</h3>
           </div>
           <p>数据目录能改到任意位置，迁移时复制并逐文件校验；也能一键导入旧版 JSON，重复导入不会翻倍。</p>
@@ -122,7 +122,7 @@ hero:
 
   <section class="tt-section tt-metrics-section tt-panel" id="numbers">
     <div class="tt-kinetic" aria-hidden="true"><div class="tt-kinetic-track"><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span><span>50 MB · LIGHTWEIGHT · 360 MB · HEAVY · 9 PAGES · LOCAL FIRST · </span></div></div>
-    <div class="tt-wrap">
+    <div class="tt-wrap" data-fig="FIG. 03 · TELEMETRY / 04 READOUTS">
       <p class="tt-kicker">NUMBERS</p>
       <h2 class="tt-h2 tt-rv-auto">50MB 的原生窗口，比上一代轻 7 倍</h2>
       <p class="tt-lead tt-rv-auto">界面由 Python 直接绘制，不再背一个浏览器内核。</p>

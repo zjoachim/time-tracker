@@ -542,12 +542,15 @@ function setupHomeFx() {
 }
 function runCount(el) {
   const target = parseFloat(el.dataset.count) || 0
-  const dur = 1150
+  // 擒纵节奏：两拍（2 × 750ms），每拍 6 个卡位，共 12 个离散档位，最后卡到精确值
+  const dur = 1500
+  const detents = 12
   const t0 = performance.now()
   function step(now) {
     const k = Math.min(1, (now - t0) / dur)
     const eased = 1 - Math.pow(1 - k, 3)
-    el.textContent = String(Math.round(target * eased))
+    const stepped = k < 1 ? Math.floor(eased * detents) / detents : 1
+    el.textContent = String(Math.round(target * stepped))
     if (k < 1) requestAnimationFrame(step)
     else el.textContent = String(target)
   }
@@ -614,7 +617,7 @@ function ensureInstrumentDial() {
   const f = document.createElement('div')
   f.className = 'tt-dial-frame'
   f.setAttribute('aria-hidden', 'true')
-  f.innerHTML = '<div class="tt-dial-sweep"></div>' + svg + '<span class="tt-dial-readout tt-dial-tl">TT—03 / CHRONOGRAPH</span><span class="tt-dial-readout tt-dial-tr">REF. 3.0.1 — LOCAL ONLY</span><span class="tt-dial-readout tt-dial-bl">WINDOWS 10/11 · 64-BIT</span><span class="tt-dial-readout tt-dial-br">± 0.1 s / 60 Hz · 9 PAGES</span>'
+  f.innerHTML = '<div class="tt-dial-sweep"></div>' + svg + '<span class="tt-dial-readout tt-dial-tl">TT—03 / CHRONOGRAPH</span><span class="tt-dial-readout tt-dial-tr">REF. 3.0.1 — LOCAL ONLY</span><span class="tt-dial-readout tt-dial-bl">WINDOWS 10/11 · 64-BIT</span><span class="tt-dial-readout tt-dial-br">± 0.1 s / 60 Hz · 9 PAGES</span><div class="tt-beat-meter" aria-hidden="true"><span>ESC</span><i></i><i></i><i></i><i></i><i></i><i></i><span>06 Hz</span></div>'
   document.body.appendChild(f)
 }
 function removeInstrumentDial() {
