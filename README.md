@@ -1,121 +1,60 @@
 # Time Tracker（TT）· 程序使用时间追踪器
 
-一个只跑在 Windows 上的程序使用时间追踪器：自动记录你在每个程序上花了多久，按天、按小时、按应用统计，支持分类、别名、趋势、番茄钟和今日预算。
-纯本地运行，不联网、不需要账号，数据就是一个 SQLite 文件。
+[English](README.en.md) | 简体中文
 
-> **English** — Time Tracker (TT) is a Windows-only app usage tracker. It records how long you spend in each program,
-> aggregates by day / hour / app, and adds categories, aliases, trend charts, a Pomodoro timer and a daily budget.
-> Everything runs locally: no network, no account, and all data lives in a single SQLite file.
+Time Tracker 是一个只在本机运行的 Windows 程序使用时间追踪器，当前主线为 **v4**：Rust 编写、自绘 Win32 GDI 界面，数据只保存在本地 SQLite 数据库中。不联网、不需要账号、不上传使用记录。
 
----
+**官网：** https://zjoachim.github.io/time-tracker/  
+**下载：** [GitHub Releases](https://github.com/zjoachim/time-tracker/releases/latest) · Windows 10/11 x64 · 单文件绿色版
 
-## 四个版本 · Four versions
+## v4 功能
 
-| 目录 / Folder | 技术栈 / Stack | 说明 / Notes |
-|---|---|---|
-| `v1/` | Python + Tkinter（单文件） | 最早的原型，单文件 Tkinter app，已归档 |
-| `v2/` | Python + pywebview + Vue 3 + Tailwind + ECharts | 网页技术栈重写；`v2/frontend` 是前端源码，`v2/app` 是可打包的完整应用 |
-| `v3/` | Python + Tkinter 单画布 + SQLite | 上一代桌面版，保留归档 |
-| `v4/` | Rust + Win32 GDI + SQLite（静态 CRT） | **当前主版本**，单文件原生 exe，见下 |
+- **自动计时**：记录前台程序使用时长，支持无输入空闲停表、播放视频/音频时继续计时。
+- **九个页面**：概览、累计、图表、时段、趋势、分类、历史、番茄钟、设置。
+- **统计与整理**：日/时/应用多维统计、应用分类与自定义显示别名（顶栏与排行统一使用别名）、历史日数据接续、PDF 报告导出。
+- **预算与番茄钟**：每日使用预算提醒、可自定时的番茄钟、专注/休息结束通知开关。
+- **原生翻页时钟**：全屏翻页时钟，进入时按像素预算自动调节内部渲染比例，Esc 或退出按钮返回主界面。
+- **细腻但克制的动效**：页签方向性切换、图表与历史数据连续变形、胶囊指示滑动、实时数字位滚动、开关与按钮状态反馈；支持系统“减弱动效”。
+- **日常使用**：托盘常驻、关闭窗口继续计时、标准用户权限的开机自启、数据目录迁移、旧版历史导入。
 
-各版本目录保留各自的源码与工具；构建中间产物不入库。
-The repository tracks all four app generations; build intermediates are kept out of Git.
+## 下载与运行
 
----
+1. 打开 [最新 Release](https://github.com/zjoachim/time-tracker/releases/latest)，下载 `time-tracker.exe`（可同时核对页面提供的 SHA-256）。
+2. 双击运行即可，无需安装，也无需管理员权限。
+3. 首次运行自动创建本地数据库；之后可在托盘图标或设置页中显示窗口、切换设置或退出。
 
-## v4 功能 · Features
+- 二进制使用**静态链接 MSVC CRT**，不依赖系统预装 Microsoft Visual C++ Redistributable。
+- 当前发布版**未做数字签名**，首次运行可能出现 Windows SmartScreen 提示；请核对下载来源与 SHA-256。
+- 开机自启只写入当前用户的 `HKCU\...\Run`；若安全软件拦截托盘/自启，程序会尽量退回自绘提示或可稍后重试。
 
-- **原生 Windows 桌面版**：Rust 编写，自定义 Win32 GDI 渲染，无 WebView / Python / .NET 运行时依赖；静态链接 CRT，不要求系统预装 VC++ Redistributable
-- **9 个页面**：概览、累计、图表、时段、趋势、分类、历史、番茄钟、设置；支持方向性切页、图表平滑变形、实时数字滚动与历史日接续
-- **翻页时钟**：原生全屏翻页时钟，进入全屏自动按缓冲区预算调节内部渲染比例，支持 Esc 退出
-- **纯本地与低占用**：数据写入 `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.db`；后台采集看护、托盘常驻、开机自启
-- **统计与提醒**：分类/别名、日预算、番茄钟专注/休息提醒、PDF 报告导出；查看源码 `v4/README.md`
+## 数据与隐私
 
-> **English** — v4 is the current native Windows desktop app written in Rust with a custom Win32 GDI renderer,
-> statically linked MSVC CRT (no preinstalled VC++ runtime required), nine pages, native full-screen flip clock,
-> local SQLite storage, tray/autostart, Pomodoro timers, categories/aliases, PDF export and reduced-motion support.
-> See [`v4/README.md`](v4/README.md) for build and architecture details.
+- 配置：`%LOCALAPPDATA%\TimeTracker\time-tracker-settings.json`
+- 使用记录：`%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.db`
+- 日志：`%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.log`
+- 所有统计均在本地完成；可在设置页迁移数据目录或导入旧版记录。
 
----
+## 系统要求
 
-## v3 功能 · Features
+- Windows 10 / 11 x64
+- 标准用户账户即可；不需要联网、Node.js、Python、.NET 或 WebView2。
 
-- **自动计时**：前台窗口 + 空闲检测（默认无输入 120 秒停表），看视频有声时继续计时
-- **多维统计**：日 / 小时 / 应用三个维度，SQLite 存储，写入即钳制（天 ≤ 24h、时 ≤ 1h）
-- **8 个页面**：概览、累计、图表、时段、趋势、分类、历史、番茄钟
-- **分类与别名**：右键应用改显示名，点分类切换类别，颜色小圆点区分
-- **今日预算**：设定每日时长预算，超了变红 + 托盘气泡提醒（每天一次）
-- **番茄钟**：25/5/15 分钟可自定义，专注/休息结束分别可开关通知
-- **深浅色 + 自定义主题色**：默认跟随系统，可选任意 RGB
-- **托盘常驻**：点 X 最小化到任务栏继续计时，托盘菜单可显示/退出
-- **数据可迁移**：设置里换数据位置（复制 + 逐文件校验），支持从 v2 的 JSON 历史导入
-- **报告导出**：导出当日 PDF 报告
+## 从源码构建
 
-> **English** — Automatic timing from the foreground window with idle detection (stops after 120 s of no input,
-> keeps counting while video audio is playing); day/hour/app aggregation in SQLite with hard caps;
-> eight pages (overview, cumulative, chart, hours, trend, categories, history, Pomodoro);
-> aliases and category colours; a daily budget with a one-per-day notification; a configurable Pomodoro timer
-> with per-phase notification toggles; dark/light themes with a custom brand colour; a tray icon with
-> close-to-minimise; relocatable data directory with v2 JSON import; and PDF export.
+构建需要 Rust 工具链（MSVC target）与 Visual Studio Build Tools / Windows SDK。静态 CRT 已通过 `v4/.cargo/config.toml` 配置：
 
----
-
-## 数据位置 · Where the data lives
-
-| 版本 | 配置 | 使用记录 | 日志 |
-|---|---|---|---|
-| v4 | `%LOCALAPPDATA%\TimeTracker\time-tracker-settings.json` | `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.db` | `%LOCALAPPDATA%\TimeTracker\程序使用记录\time-tracker.log` |
-| v3 | `%LOCALAPPDATA%\AppTimer\v3-settings.json` | `<数据位置>\程序使用记录\v3.db`（默认 `%LOCALAPPDATA%\AppTimer`） | 同一数据目录下的 `v3.log` |
-
-首次启动会自动建库，不需要任何配置；设置页里可以随时更换数据目录（旧的会标记为「旧数据」，可一键清理）。
-
----
-
-## 已知限制 · Known limitations
-
-- **未签名程序**：首次运行可能弹 SmartScreen「Windows 已保护你的电脑」，点「仍要运行」即可
-- **开机自启**写 HKCU Run 键，部分安全软件会拦截（提示"请以管理员身份运行"），以管理员运行一次即可写入
-- **托盘图标与系统通知**依赖 `Shell_NotifyIcon`，被安全软件拒绝时程序会自动退化：通知改用自绘的小窗、点 X 仍是最小化
-- **DPI**：布局按 100% 缩放调校，高分屏缩放异常请提 issue
-
-> **English** — The executable is unsigned, so SmartScreen may warn on first run (choose "Run anyway").
-> Autostart writes to `HKCU\...\Run` and may need one elevated run if a security product blocks it.
-> Tray icon and system notifications fall back to a self-drawn toast when the shell refuses the registration.
-> Layouts are tuned for 100% display scaling.
-
----
-
-## 目录结构 · Repository layout
-
-```
-v1/           单文件 Tkinter 版本（归档）/ single-file Tkinter version (archived)
-v2/           前端源码 / frontend source
-v2/app/       可打包的完整应用 / the packaged app + PyInstaller spec
-v3/           上一代桌面版 / previous desktop version
-v3/app/       窗口、渲染、采集、存储 / window, renderer, collector, storage
-v3/app/ui/    各页面 / page modules
-v3/tools/     自测与预览脚本 / self-tests and preview tools
-v3/dist/      打包产物（不入库）/ build output (git-ignored)
-v4/           当前主版本 Rust 原生应用 / current native Rust app
-v4/src/       采集、SQLite、Win32/GDI、页面与动效 / collector, storage, renderer, pages, motion
-v4/assets/    应用图标与 Win32 资源 / icon and Win32 resources
-v4/target/    构建产物（不入库）/ build output (git-ignored)
+```powershell
+cd v4
+cargo test --release
+cargo build --release
 ```
 
-## 技术栈 · Tech stack
+产物位于 `v4/target/release/time-tracker.exe`。架构与模块说明见 [v4/README.md](v4/README.md)。
 
-- v4：Rust 2024 + Win32 GDI 原生渲染 + `winit` 事件循环；SQLite（bundled）+ `serde`；静态 MSVC CRT 单文件
-- v3：Python 3.14，Tkinter 单画布 + Pillow 离屏合成（2× 超采样），PyInstaller 打包
-- SQLite（WAL）：`app` / `day` / `hour`
-- Win32 via ctypes / `windows` crate：前台窗口、Core Audio、`Shell_NotifyIcon` 托盘、`SHGetFileInfo` 图标
+## 许可证
 
-## 许可证 · License
+本项目为**源码可见（source-available）**，采用自定义许可，并非 OSI 认可的开源协议。允许免费下载、安装、自用及原样分享官方包或官方下载链接（保留本许可与版权声明）；商业使用、修改/反编译、再发布源码或衍生版本等限制以 [LICENSE](LICENSE) 为准。
 
-本项目**源码可见（source-available）**，采用自定义许可，不是 OSI 认可的开源协议：
+---
 
-- **可以**：免费下载、安装、自用；原样分享官方安装包或官方下载链接（保留本许可与版权声明）
-- **不可以**：商用（销售、捆绑、付费服务、企业内部生产性使用）、修改/反编译/反汇编、再发布源码或衍生版本、拿它的名称与图标做背书
-
-第三方组件（Python、Pillow、fpdf2、PyInstaller 等）仍遵循各自的许可。完整条款见 [LICENSE](./LICENSE)。
-
-Source-available under a custom license (not an OSI-approved open-source license): free for personal, non-commercial use, and the unmodified original package may be shared with this license kept. Commercial use, modification, decompilation and redistribution of the source or derivative versions are **not** permitted. See [LICENSE](./LICENSE).
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
