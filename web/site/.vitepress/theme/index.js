@@ -80,6 +80,9 @@ export default {
       const p = pathOnly(v).replace(/\.html$/, '')
       return p === '/' || p === '/index' || p === '/time-tracker' || p === '/time-tracker/index'
     }
+    function syncSourceMode() {
+      document.documentElement.classList.toggle('tt-source-mode', !!document.querySelector('.vp-doc._source'))
+    }
 
     // 页面切换过渡：不再让 .VPContent 变透明再淡入（那会先黑一下再亮，视觉上就是闪烁）。
     // 跨页瞬间用整屏字幕盖满，待新页面 DOM 就绪后整幅向上揭开；页面本身始终保持 opacity:1。
@@ -97,6 +100,7 @@ export default {
       veilCover(to)
     }
     router.onAfterRouteChanged = () => {
+      syncSourceMode()
       if (!isHome()) {
         document.documentElement.style.overflow = ''
         document.body.style.overflow = ''
@@ -118,7 +122,7 @@ export default {
       const idle = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 900 })
         : (fn) => setTimeout(fn, 60)
-      idle(() => { syncHero(); initTocMarker(); refreshFx(isHome()) })
+      idle(() => { syncSourceMode(); syncHero(); initTocMarker(); refreshFx(isHome()) })
     }
     initFxOnce()
     if (document.readyState === 'complete') {

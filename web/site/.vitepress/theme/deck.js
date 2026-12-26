@@ -30,7 +30,6 @@ let wheelUnlockTimer = 0
 let wheelResetTimer = 0
 let keyLocked = false
 let keyUnlockTimer = 0
-let needle = null
 let sc = null
 
 // ───────────────────────── 文字解码（anime.js / React Bits Decrypted Text 思路） ─────────────────────────
@@ -98,7 +97,6 @@ function setActivePanel(idx) {
     if (i === idx) b.setAttribute('aria-current', 'step')
     else b.removeAttribute('aria-current')
   })
-  document.documentElement.classList.toggle('tt-surface-light', !!(idx >= 0 && panels[idx] && panels[idx].el.classList.contains('tt-paper')))
   if (idx >= 0 && idx !== prev && panels[idx]) {
     panels[idx].el.querySelectorAll('.tt-kicker, .tt-h2').forEach(decryptText)
   }
@@ -178,60 +176,6 @@ function onDeckKey(e) {
   keyUnlockTimer = setTimeout(() => { keyLocked = false }, 820)
 }
 
-// ───────────────────────── 贯穿五屏的秒针 ─────────────────────────
-// 同一根指针：首屏从点云表盘出发 → 功能屏左侧量轴 → 数字屏底部基准线 → 展台分度轴 → 下载屏向下箭头。
-// z-index 位于正文之上但用 mix-blend-mode:difference 自动反色，并且静止时只落在留白区，不遮挡文字。
-function ensureNeedle() {
-  if (needle || typeof document === 'undefined') return
-  needle = document.createElement('div')
-  needle.id = 'tt-needle'
-  needle.setAttribute('aria-hidden', 'true')
-  document.body.appendChild(needle)
-}
-function removeNeedle() {
-  if (needle && needle.parentNode) needle.parentNode.removeChild(needle)
-  needle = null
-}
-function needleAnchors() {
-  const W = window.innerWidth || 1
-  const H = window.innerHeight || 1
-  const wrapLeft = Math.max(24, (W - 1120) / 2)
-  const gutterX = Math.max(22, wrapLeft - 44)
-  let stageX = gutterX
-  let stageY = H * 0.5
-  let stageLen = Math.min(H * 0.56, 480)
-  const scr = document.getElementById('screens')
-  const stage = scr ? scr.querySelector('.tt-stage') : null
-  if (scr && stage) {
-    const pr = scr.getBoundingClientRect()
-    const sr = stage.getBoundingClientRect()
-    stageX = sr.left - pr.left - 14
-    stageY = sr.top - pr.top + sr.height / 2
-    stageLen = Math.min(sr.height * 0.9, 540)
-  }
-  return [
-    { x: W * 0.335, y: H * 0.5, len: Math.min(H * 0.8, 820), angle: -58, head: 1, pivot: 1 },
-    { x: gutterX, y: H * 0.5, len: Math.min(H * 0.62, 520), angle: -90, head: 0.78, pivot: 0 },
-    { x: W * 0.5, y: H - 86, len: Math.min(900, W * 0.62), angle: 0, head: 0.72, pivot: 0.35 },
-    { x: stageX, y: stageY, len: stageLen, angle: -90, head: 0.58, pivot: 0 },
-    { x: gutterX, y: H * 0.5, len: Math.min(H * 0.64, 500), angle: 90, head: 1, pivot: 0 },
-  ]
-}
-function updateNeedle() {
-  if (!needle || !deckOn) return
-  const vh = window.innerHeight || 1
-  const raw = Math.max(0, Math.min(4, (window.scrollY || 0) / vh))
-  const i = Math.min(3, Math.floor(raw))
-  let t = raw - i
-  t = t * t * (3 - 2 * t)
-  const A = needleAnchors()
-  const a = A[i], b = A[i + 1]
-  const mix = (x, y) => x + (y - x) * t
-  needle.style.width = mix(a.len, b.len).toFixed(1) + 'px'
-  needle.style.transform = 'translate3d(' + mix(a.x, b.x).toFixed(2) + 'px,' + mix(a.y, b.y).toFixed(2) + 'px,0) translate(-50%,-50%) rotate(' + mix(a.angle, b.angle).toFixed(2) + 'deg)'
-  needle.style.setProperty('--tt-head', mix(a.head, b.head).toFixed(3))
-  needle.style.setProperty('--tt-pivot', mix(a.pivot, b.pivot).toFixed(3))
-}
 
 // 滚动途中的镜头纵深：当前屏静止时完全复位（一屏一整幅）；上下屏在过渡瞬间带透视、缩放、位移与退场暗化，
 // 让整屏切换像镜头推进而不是普通滚动。
@@ -269,7 +213,6 @@ function onDeckScroll() {
       if (d < bd) { bd = d; best = i }
     })
     updatePanelDepth()
-    updateNeedle()
     setActivePanel(best)
   })
 }
@@ -285,7 +228,6 @@ function syncDeckMode() {
     panels = PANEL_DEFS.map((d) => { const el = document.querySelector(d.sel); return el ? { el, label: d.label } : null }).filter(Boolean)
     if (!panels.length) { deckOn = false; return }
     buildRail()
-    ensureNeedle()
     rail.classList.add('is-on')
     document.documentElement.classList.add('tt-deck-on')
     window.addEventListener('scroll', onDeckScroll, { passive: true })
@@ -293,9 +235,8 @@ function syncDeckMode() {
     window.addEventListener('keydown', onDeckKey)
     onDeckScroll()
   } else {
-    document.documentElement.classList.remove('tt-deck-on', 'tt-surface-light')
+    document.documentElement.classList.remove('tt-deck-on')
     if (rail) rail.classList.remove('is-on')
-    removeNeedle()
     window.removeEventListener('scroll', onDeckScroll)
     window.removeEventListener('wheel', onDeckWheel)
     window.removeEventListener('keydown', onDeckKey)
@@ -318,8 +259,7 @@ function teardownDeck() {
   if (window.matchMedia) window.matchMedia(MQ_DECK).removeEventListener('change', onMqBound || (() => {}))
   if (onResizeBound) window.removeEventListener('resize', onResizeBound)
   if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0 }
-  document.documentElement.classList.remove('tt-deck-on', 'tt-surface-light')
-  removeNeedle()
+  document.documentElement.classList.remove('tt-deck-on')
   resetPanelDepth()
   panels.forEach((p) => p.el.classList.remove('is-active'))
   panels = []
