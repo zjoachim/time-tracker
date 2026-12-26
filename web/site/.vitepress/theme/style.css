@@ -2112,6 +2112,24 @@ html.tt-changelog-mode .aside-curtain,
 html.tt-source-mode .aside-curtain,
 html.tt-faq-mode .aside-curtain { display: none !important; }
 
+/* 展台说明改为卡片下方纸面图注：不再用深色渐变盖住应用截图底部，趋势的横轴与曲线底线保持完整可见 */
+.tt-showcase .tt-shot { overflow: visible; }
+.tt-showcase .tt-shot img { border-radius: 3px; }
+/* 图注移到卡片外后为下方进度条留出空间：桌面展台略收卡片宽度，保证小桌面视口不被压线 */
+@media (min-width: 1100px) {
+  .tt-showcase .tt-shot { width: clamp(300px, 30vw, 500px); }
+}
+.tt-showcase .tt-shot figcaption {
+  top: 100%; bottom: auto; left: 0; right: 0;
+  padding: 9px 2px 0; margin-top: 0;
+  background: transparent; border-top: 1px solid rgba(8,9,12,.3);
+  color: #08090c;
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity .35s ease .12s, transform .35s cubic-bezier(.2,.8,.2,1) .12s;
+}
+.tt-showcase .tt-shot.is-active figcaption { opacity: 1; transform: none; }
+.tt-showcase .tt-shot figcaption small { color: rgba(8,9,12,.64); }
+
 
 
 
