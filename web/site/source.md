@@ -1,188 +1,101 @@
 # 源代码
 
-当前发布 **v4** 用 Rust 重写：原生窗口由 Win32 GDI 直接绘制，采集、SQLite、托盘与自绘界面都在同一个约 5MB 的可执行文件里，不再依赖 Python、Pillow、PyInstaller 或 WebView2。源码位于仓库的 [v4 目录](https://github.com/zjoachim/time-tracker/tree/main/v4)。
+Time Tracker 有两代值得留下的公开源码：**v4** 用 Rust 重写，把界面、采集、存储与动效放进一个原生可执行文件；**v3** 是最后一代 Python 实现，用 Pillow 把仪表一帧一帧画出来。两代都是一次较大的更新，因此各留一份完整档案，在上面的阅览室切换阅读，不重复贴两份目录。
 
 <div class="tt-src-specs" role="list" aria-label="v4 技术规格速览">
   <div class="tt-spec" role="listitem"><span>LANGUAGE</span><strong>Rust · edition 2024</strong><small>原生编译，无解释器运行时</small></div>
   <div class="tt-spec" role="listitem"><span>INTERFACE</span><strong>Win32 GDI</strong><small>900×680 自绘画布，无 WebView</small></div>
   <div class="tt-spec" role="listitem"><span>STORAGE</span><strong>SQLite · WAL</strong><small>rusqlite bundled，数据只在本地</small></div>
-  <div class="tt-spec" role="listitem"><span>RELEASE</span><strong>Cargo · 单文件 exe</strong><small>约 5.1MB，无需首次解包</small></div>
+  <div class="tt-spec" role="listitem"><span>RELEASE</span><strong>Cargo · 单文件</strong><small>约 5.1MB，约 6.6MB 常驻</small></div>
 </div>
 
-v4 的源码按职责分成二十余个模块：`src/win.rs` 处理 Win32 窗口、前台检测与输入；`collector.rs` 与 `supervisor.rs` 负责事件采集、自愈与同步落库；`pages.rs`、`render.rs`、`ui.rs`、`anim.rs` 组成自绘界面与动效；`db.rs`、`legacy.rs` 管理 SQLite 与旧数据迁移；`flipclock.rs` 实现全屏翻页时钟；`tray.rs`、`icons.rs`、`theme.rs`、`pdf.rs` 补齐托盘、图标、主题与报表。
-
-> **档案说明**：v4 仍在收尾，以下保留上一代 v3（Python + Pillow + tkinter）的完整源码阅览室与构造记录，作为可对照的历史档案；它不是 v4 的实现。v4 的目录结构、单测与验收记录见仓库 [docs](https://github.com/zjoachim/time-tracker/tree/main/docs) 与 [v4/README](https://github.com/zjoachim/time-tracker/tree/main/v4)。
-
-<nav class="tt-src-index" aria-label="v3 源码档案索引">
-  <a href="#reader"><span>01</span>v3 源码阅览室</a>
-  <a href="#modules"><span>02</span>v3 目录结构</a>
-  <a href="#rendering"><span>03</span>v3 界面怎么画</a>
-  <a href="#collection"><span>04</span>v3 采集怎么算</a>
-  <a href="#storage"><span>05</span>v3 数据</a>
-  <a href="#packaging"><span>06</span>v3 打包</a>
-  <a href="#legacy"><span>07</span>更早的 v2</a>
-  <a href="#license"><span>08</span>许可证</a>
+<nav class="tt-src-index" aria-label="本页索引">
+  <a href="#reader"><span>01</span>双版本源码阅览室</a>
+  <a href="#v4"><span>02</span>v4 · Rust 原生实现</a>
+  <a href="#v3"><span>03</span>v3 · Python 自绘实现</a>
+  <a href="#compare"><span>04</span>两代对照</a>
+  <a href="#v2"><span>05</span>更早的 v2</a>
+  <a href="#build"><span>06</span>构建与发布</a>
+  <a href="#license"><span>07</span>许可证</a>
 </nav>
 
-## v3 源码阅览室 {#reader}
+## 双版本源码阅览室 {#reader}
 
-上一代的完整档案，不是节选。左侧按目录选择文件，右侧显示该文件的完整源码；支持筛选、键盘切换、复制当前文件与打开原文件。全部为 v3 公开发布版本的实际文件，只读浏览。
+同一套只读界面，两套真实文件。**v4** 收录 `v4/src`、`Cargo.toml` 与 `build.rs`，共 24 个文件、约 1.74 万行 Rust 与构建配置；**v3** 保留 Python 应用、界面、工具、打包脚本共 46 个文件、6,619 行。左侧筛选与上下方向键切换两代都可用。
 
-<div id="tt-src-browser" class="tt-src-browser" data-state="loading"><div class="tt-sb-loading"><span>正在装载源文件索引…</span></div></div>
-
-## v3 目录结构 {#modules}
-
-<div class="tt-src-map" role="list" aria-label="v3 目录结构">
-  <article class="tt-map-card tt-map-main" role="listitem">
-    <header class="tt-map-head">
-      <div><span class="tt-map-tag">CORE / v3/app</span><h3>应用内核</h3></div>
-      <span class="tt-map-count">12 模块 + ui/</span>
-    </header>
-    <div class="tt-map-groups">
-      <section class="tt-map-group">
-        <h4><span>DRAW</span>绘制与窗口</h4>
-        <ul>
-          <li><code>theme.py</code><p>设计令牌 + 帧合成器（超采样、文字直绘、DPI）</p></li>
-          <li><code>window.py</code><p>Tk 窗口、刷新循环、鼠标与滚轮分发</p></li>
-        </ul>
-      </section>
-      <section class="tt-map-group">
-        <h4><span>SIGNAL</span>采集信号</h4>
-        <ul>
-          <li><code>collector.py</code><p>SetWinEventHook 事件驱动采集</p></li>
-          <li><code>foreground.py</code><p>前台进程名（含 UWP 穿透）</p></li>
-          <li><code>audio.py</code><p>默认播放设备是否在出声（Core Audio）</p></li>
-        </ul>
-      </section>
-      <section class="tt-map-group">
-        <h4><span>STORE</span>数据与迁移</h4>
-        <ul>
-          <li><code>db.py</code><p>SQLite：应用 / 天 / 小时三张表</p></li>
-          <li><code>config.py</code><p>设置读写（v3-settings.json）</p></li>
-          <li><code>store.py</code><p>只读查询（带 mtime 缓存）</p></li>
-          <li><code>import_v2.py</code><p>旧版 JSON 导入</p></li>
-          <li><code>migrate.py</code><p>数据目录迁移（复制 + 逐文件校验）</p></li>
-        </ul>
-      </section>
-      <section class="tt-map-group">
-        <h4><span>SYSTEM</span>输出与系统</h4>
-        <ul>
-          <li><code>export.py</code><p>PDF 报告（fpdf2 + 微软雅黑，惰性导入）</p></li>
-          <li><code>tray.py</code><p>原生 Shell_NotifyIconW 托盘</p></li>
-        </ul>
-      </section>
-    </div>
-  </article>
-  <div class="tt-map-side">
-    <article class="tt-map-card" role="listitem">
-      <header class="tt-map-head">
-        <div><span class="tt-map-tag">ENTRY / &amp; TOOLS</span><h3>入口与工具</h3></div>
-      </header>
-      <ul class="tt-map-list">
-        <li><code>run.py</code><p>打包入口（处理 PyInstaller 的临时目录）</p></li>
-        <li><code>tools/</code><p>无窗口预览渲染、自动化验收脚本</p></li>
-      </ul>
-    </article>
-    <article class="tt-map-card tt-map-ui" role="listitem">
-      <header class="tt-map-head">
-        <div><span class="tt-map-tag">INTERFACE / v3/app/ui</span><h3>界面页面</h3></div>
-      </header>
-      <ul class="tt-map-list">
-        <li><code>shell.py</code><p>顶栏 + tab 导航</p></li>
-        <li><code>pages.py</code><p>页面注册表</p></li>
-        <li><code>...</code><p>概览 / 累计 / 图表 / 时段 / 趋势 / 分类 / 历史 / 番茄钟 / 设置</p></li>
-      </ul>
-    </article>
+<div class="tt-arch">
+  <input class="tt-arch-radio" type="radio" name="tt-arch" id="tt-arch-v4" checked>
+  <input class="tt-arch-radio" type="radio" name="tt-arch" id="tt-arch-v3">
+  <div class="tt-arch-switch" role="tablist" aria-label="选择源码档案版本">
+    <label for="tt-arch-v4" role="tab"><span>v4</span><strong>Rust 原生重写</strong><small>24 FILES · RUST / WIN32 GDI</small></label>
+    <label for="tt-arch-v3" role="tab"><span>v3</span><strong>Python 自绘实现</strong><small>46 FILES · PYTHON / PILLOW</small></label>
+  </div>
+  <div class="tt-arch-panels">
+    <div class="tt-arch-panel" data-arch="v4"><div id="tt-src-browser-v4" class="tt-src-browser" data-version="v4" data-state="loading"><div class="tt-sb-loading"><span>正在装载 v4 源文件索引…</span></div></div></div>
+    <div class="tt-arch-panel" data-arch="v3"><div id="tt-src-browser-v3" class="tt-src-browser" data-version="v3" data-state="loading"><div class="tt-sb-loading"><span>正在装载 v3 源文件索引…</span></div></div></div>
   </div>
 </div>
 
-## v3 界面怎么画 {#rendering}
+## v4：把原生做成一套完整实现 {#v4}
 
-<div class="tt-src-pipe" role="list" aria-label="一帧的绘制流程">
-  <div class="tt-pipe-step" role="listitem"><span class="tt-pipe-no">01</span><strong>超采样画形状</strong><p><code>Frame</code> 先在放大的画布上画形状。</p></div>
-  <div class="tt-pipe-step" role="listitem"><span class="tt-pipe-no">02</span><strong>缩到目标尺寸</strong><p>用 <code>Image.LANCZOS</code> 把画布缩到目标像素尺寸。</p></div>
-  <div class="tt-pipe-step" role="listitem"><span class="tt-pipe-no">03</span><strong>逐条直绘文字</strong><p>缩小后再按目标字号逐条画文字，保证小字清晰。</p></div>
-  <div class="tt-pipe-step" role="listitem"><span class="tt-pipe-no">04</span><strong>贴进 Tk 画布</strong><p>封成 <code>tk.PhotoImage</code> 贴帧；数据没变就跳过这一帧。</p></div>
+v4 不是给 v3 套一层壳，而是把每个运行时职责重新落到 Rust 和 Win32 上。入口 `src/main.rs` 只做模块装配与两种启动路径：正常运行时启动监督采集与消息循环；传入 `--render-tabs` 时不创建窗口，直接把九个页面渲染为 PNG，供 DPI、可读性和像素回归检查。
+
+<div class="tt-v4-grid">
+  <article><span>A / DRAW</span><h3>窗口、自绘与动效</h3><p><code>win.rs</code> 管理固定尺寸窗口、前台检测、输入与 DPI；<code>render.rs</code> 提供抗锯齿圆角、路径、文字与合成；<code>pages.rs</code> 是九页布局，<code>ui.rs</code> 驱动事件循环与补间，<code>anim.rs</code> 实现缓动与弹簧。<code>theme.rs</code> 管色板，<code>flipclock.rs</code> 独立绘制全屏翻页时钟。</p></article>
+  <article><span>B / SIGNAL</span><h3>采集、节拍与监督</h3><p><code>collector.rs</code> 用前台事件立即结算并以一秒节拍兜底；<code>audio.rs</code> 识别空闲时的持续出声；<code>supervisor.rs</code> 监督采集线程，异常退出后指数退避自愈，停止时等待最后一段落库；<code>startup.rs</code> 管理当前用户的开机自启。</p></article>
+  <article><span>C / STORE</span><h3>数据、迁移与报表</h3><p><code>db.rs</code> 以 bundled SQLite 保存应用、天、小时三张表；<code>config.rs</code> 解析可回退的数据目录；<code>legacy.rs</code> 读取 v3 的 <code>v3.db</code> 与更早的 v2 桌面记录；<code>pdf.rs</code> 把日报排成 A4 位图页并写入最小 PDF；<code>tray/toast.rs</code> 是托盘不可用时的自绘提示。</p></article>
+  <article><span>D / BUILD</span><h3>图标与发布</h3><p><code>build.rs</code> 在编译期调用 Windows 资源工具，把八档表盘图标编进 exe；<code>icons.rs</code> 与 <code>iconart.rs</code> 为运行期窗口、托盘和应用列表准备图标；<code>mem.rs</code> 记录工作集读数。<code>Cargo.toml</code> 的 release 配置启用体积优化、LTO、单代码生成单元与 unwind。</p></article>
 </div>
 
-所有圆角、胶囊、扇形都走 `Frame` 的封装，页面里不直接调 `ImageDraw`，这样配色和超采样参数只在一处生效。
+## v3：Python 直接画出来的仪表 {#v3}
 
-<p class="tt-src-codecap"><span>app/theme.py</span><span>finish() · 节选</span></p>
+v3 的出发点是把 v2 的 Web 技术栈全部拿走：没有 Vue、没有 ECharts、没有浏览器子进程。窗口仍然是原生 tkinter，但内容不再交给控件库排版，而是用 Pillow 在整个画布上画完再贴上去。三条环形点云轨迹、圆角卡片、胶囊、进度条和环形图全部是自绘形状；形状用 2 倍超采样再按 LANCZOS 缩回，文字在缩放完成后直接绘制以保持清晰。
 
-```python
-# app/theme.py 节选
-def finish(self):
-    pw, ph = pixel_size()
-    img = self.img.resize((pw, ph), Image.LANCZOS)
-    d = ImageDraw.Draw(img)
-    for x, y, s, size, color, anchor, spacing, mono, bold, light, centered in self._texts:
-        ...
-```
-
-## v3 采集怎么算 {#collection}
-
-前台切换走系统事件，不轮询窗口：
-
-<p class="tt-src-codecap"><span>app/collector.py</span><span>SetWinEventHook · 节选</span></p>
-
-```python
-# app/collector.py 节选
-EVENT_SYSTEM_FOREGROUND = 0x0003
-WINEVENT_OUTOFCONTEXT = 0x0000
-
-user32.SetWinEventHook.restype = c_void_p
-self._hook_ref = WINEVENTPROC(self._on_foreground)
-self._hook = user32.SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND,
-                                    0, self._hook_ref, 0, 0, WINEVENT_OUTOFCONTEXT)
-```
-
-<div class="tt-src-fact">
-  <span class="tt-src-fact-tag">写入节奏</span>
-  <p>回到窗口后按秒累加，应用切换、退出时强制落盘，平时缓冲 <strong>5 秒</strong>一写。</p>
+<div class="tt-v3-flow" aria-label="v3 每帧的绘制顺序">
+  <div><b>01</b><span>读快照</span><small>应用 / 天 / 小时 + 实时收集</small></div>
+  <div><b>02</b><span>布局</span><small>按逻辑尺寸与 DPI 计算矩形</small></div>
+  <div><b>03</b><span>超采样绘制</span><small>Pillow 画底色、圆角、弧线与图表</small></div>
+  <div><b>04</b><span>文字与贴图</span><small>LANCZOS 缩放后直绘文字，贴回 tkinter</small></div>
 </div>
 
-## v3 数据 {#storage}
+v3 的完整文件都在上方阅览室：`app/` 是配置、SQLite、采集线程与各页绘制，`app/ui/` 是九个页面与主题，`tools/` 是校验脚本，`v3/run.py` 是入口，`build.bat` 负责打包。它是 Python 3.14 实现，单文件 exe 内仍带解释器与 Pillow。
 
-<div class="tt-src-ledger">
-  <div class="tt-ledger-top">
-    <div>
-      <span class="tt-ledger-label">LOCAL DATABASE / 本机数据库</span>
-      <code class="tt-ledger-path">{数据目录}\v3.db</code>
-    </div>
-    <span class="tt-ledger-mode">SQLite · WAL 模式</span>
-  </div>
-  <div class="tt-ledger-tables">
-    <div><code>app</code><strong>应用</strong><span>名字、别名、分类</span></div>
-    <div><code>day</code><strong>每天</strong><span>每天每应用秒数</span></div>
-    <div><code>hour</code><strong>每小时</strong><span>每小时每应用秒数</span></div>
-  </div>
-  <div class="tt-ledger-rule">
-    <span>WRITE CLAMP / 写入路径钳制</span>
-    <p>单天 <code>86400</code> 秒 · 单小时 <code>3600</code> 秒；<strong>累计值不钳制。</strong></p>
-  </div>
-</div>
+## 两代对照 {#compare}
 
-## v3 打包 {#packaging}
+同一套产品定义，两种工程路径。这里只列真正变化的部分：
 
-<p class="tt-src-codecap"><span>v3/build.bat</span><span>目录版与单文件版</span></p>
+| | v3 · Python 自绘 | v4 · Rust 原生 |
+|---|---|---|
+| 语言与界面 | Python 3.14，Pillow 画布贴到 tkinter | Rust edition 2024，Win32 GDI 直接绘制 |
+| 运行时 | PyInstaller 单文件，首次启动解包运行库 | 原生单文件，无解释器、无 WebView |
+| 常驻内存 | 约 50MB | 主界面私有工作集约 6.6MB；全屏翻页时钟约 14MB 临时占用 |
+| 发布体积 | zip 约 30.7MB，解压 exe 约 31MB | exe 约 5.1MB，zip 约 2.3MB |
+| 页面 | 九页，环形图、列表、饼图/柱图 | 九页重绘 + 全屏翻页时钟，增加方向性转场、图表数值变形与焦点环 |
+| 数据 | SQLite `v3.db` 三表 | 同 schema，`time-tracker.db`，首次启动自动迁移 v3 / v2 |
+| 报告 | 文本可搜索的 PDF | 整页位图 PDF；可读可打印，不可搜索复制 |
 
-```bat
-v3\build.bat                      :: 目录版，产物 v3\dist\AppTimer\
-py -3.14 -m PyInstaller v3\AppTimer.spec --noconfirm \
-    --distpath v3\dist-onefile --workpath v3\build-onefile   :: 单文件版
-```
-
-<div class="tt-src-release">
-  <div><span>对外分发</span><strong>AppTimer-v3.zip</strong><p>发的是单文件版 <code>v3\dist-onefile\AppTimer.exe</code>，装进 <code>AppTimer-v3.zip</code> 再分发。</p></div>
-  <div><span>签名状态</span><strong>未签名 · 走压缩包分发</strong><p>exe 没有代码签名，网页直接下发会被浏览器拦截；压缩包不会触发。</p></div>
-</div>
-
-## 更早的 v2 {#legacy}
+## 更早的 v2 {#v2}
 
 <div class="tt-src-legacy">
   <span class="tt-legacy-tag">ARCHIVE / V2</span>
-  <p>v2 是「Python HTTP 服务 + Vue 3 前端 + Edge 无边框窗口」的架构，源码留在仓库的 <code>v2/frontend/</code> 与 <code>v2/app/</code> 目录，本页不再展开。</p>
+  <p>v2 是「Python HTTP 服务 + Vue 3 + ECharts + Edge 无边框窗口」的架构，源码留在仓库的 <code>v2/frontend/</code> 与 <code>v2/app/</code>。它常驻约 <strong>360MB</strong>，大头是 WebView2 子进程：当时为了界面漂亮、图表表现力强，选了 Web 前端方案，把心思几乎都放在观感上，<strong>性能与效率被放到了后面</strong>。回头看，这是为美观付出的昂贵代价。v3 因此改用 Python 自绘，把内存降到约 50MB；v4 再换成 Rust + Win32 GDI，继续把轻量当作硬约束，同时补回动效与原生交互。</p>
 </div>
+
+## 构建与发布 {#build}
+
+两代都可以从源码重新构建。v4 只需 Rust 工具链；v3 要 Python 3.14、Pillow 与 PyInstaller。
+
+```bash
+# v4：Rust 直接编译，产物是原生单文件
+cd v4
+cargo build --release
+# target/release/time-tracker.exe
+
+# v3：PyInstaller 打包；build.bat 同时保留目录版与单文件版脚本
+py -3.14 -m PyInstaller v3\AppTimer.spec --noconfirm --distpath v3\dist-onefile
+```
+
+对外分发的是未签名的便携 zip（v4 约 2.3MB、v3 约 30.7MB）。完整构建记录与验收证据在仓库的 `docs/`，版本历史见 [GitHub Releases](https://github.com/zjoachim/time-tracker/releases)。
 
 ## 许可证 {#license}
 
@@ -195,23 +108,15 @@ py -3.14 -m PyInstaller v3\AppTimer.spec --noconfirm \
   <div class="tt-lic-grid">
     <section class="tt-lic-col tt-lic-yes">
       <h4><span>允许</span>可以</h4>
-      <ul>
-        <li>免费下载、安装、自用</li>
-        <li>原样分享官方安装包或官方下载链接（保留许可与版权声明）</li>
-      </ul>
+      <ul><li>免费下载、安装、自用</li><li>原样分享官方安装包或官方下载链接（保留许可与版权声明）</li></ul>
     </section>
     <section class="tt-lic-col tt-lic-no">
       <h4><span>禁止</span>不可以</h4>
-      <ul>
-        <li>商用（销售、捆绑、付费服务、企业内部生产性使用）</li>
-        <li>修改 / 反编译 / 反汇编</li>
-        <li>再发布源码或衍生版本</li>
-        <li>拿它的名称与图标给自己背书</li>
-      </ul>
+      <ul><li>商用（销售、捆绑、付费服务、企业内部生产性使用）</li><li>修改 / 反编译 / 反汇编</li><li>再发布源码或衍生版本</li><li>拿它的名称与图标给自己背书</li></ul>
     </section>
   </div>
   <div class="tt-lic-foot">
     <p>完整条款见仓库根目录的 <a href="https://github.com/zjoachim/time-tracker/blob/main/LICENSE" target="_blank" rel="noreferrer">LICENSE ↗</a></p>
-    <p>程序内使用的第三方组件（Python、Pillow、fpdf2、PyInstaller 等）仍遵循各自的许可。</p>
+    <p>程序内使用的第三方组件（v4 的 rusqlite / SQLite、windows、winit、image 等；v3 的 Python、Pillow、fpdf2、PyInstaller 等）遵循各自的许可。</p>
   </div>
 </div>

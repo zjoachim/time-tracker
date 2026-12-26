@@ -4,8 +4,8 @@
 const TOKEN_RE = /(#[^\n]*|"""[\s\S]*|'''[\s\S]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|True|False|None)\b|\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)\b)/g
 const KEYWORDS = new Set('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield True False None'.split(' '))
 const fileCache = new Map()
-let manifestCache = null
-let manifestLoading = null
+const manifestCache = new Map()
+const manifestLoading = new Map()
 let activePath = ''
 let loadSeq = 0
 
@@ -30,24 +30,41 @@ function highlightLine(raw) {
   return out
 }
 
-function renderCode(text) {
+const RUST_RE = /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while|i8|i16|i32|i64|isize|u8|u16|u32|u64|usize|f32|f64|bool|str|String|Vec|Option|Result|Ok|Err|Some|None)\b|\b(?:0x[0-9a-fA-F_]+|[0-9][0-9_]*(?:\.[0-9_]+)?(?:[iu](?:8|16|32|64|size)|f(?:32|64))?)\b)/g
+const RUST_KW = new Set('as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while i8 i16 i32 i64 isize u8 u16 u32 u64 usize f32 f64 bool str String Vec Option Result Ok Err Some None'.split(' '))
+function highlightRust(raw) {
+  let out = '', last = 0, m
+  RUST_RE.lastIndex = 0
+  while ((m = RUST_RE.exec(raw))) {
+    if (m.index > last) out += esc(raw.slice(last, m.index))
+    const t = m[0]; let cls = 'tok-n'
+    if (t.indexOf('//') === 0) cls = 'tok-c'
+    else if (t.charAt(0) === '"' || t.charAt(0) === "'") cls = 'tok-s'
+    else if (RUST_KW.has(t)) cls = 'tok-k'
+    out += '<span class="' + cls + '">' + esc(t) + '</span>'; last = m.index + t.length
+  }
+  out += esc(raw.slice(last)); return out
+}
+function renderCode(text, lang) {
   const src = String(text).replace(/\r\n?/g, '\n').replace(/\n$/, '')
   const lines = src.split('\n')
   const out = new Array(lines.length)
   for (let i = 0; i < lines.length; i++) {
-    out[i] = '<span class="line"><span class="ln" aria-hidden="true">' + (i + 1) + '</span><span class="lc">' + highlightLine(lines[i]) + '</span></span>'
+    out[i] = '<span class="line"><span class="ln" aria-hidden="true">' + (i + 1) + '</span><span class="lc">' + (lang === 'rust' ? highlightRust(lines[i]) : highlightLine(lines[i])) + '</span></span>'
   }
   return out.join('')
 }
 
-function getManifest() {
-  if (manifestCache) return Promise.resolve(manifestCache)
-  if (manifestLoading) return manifestLoading
-  manifestLoading = fetch(new URL('source/manifest.json', document.baseURI).href, { cache: 'force-cache' })
+function getManifest(version) {
+  if (manifestCache.has(version)) return Promise.resolve(manifestCache.get(version))
+  if (manifestLoading.has(version)) return manifestLoading.get(version)
+  const file = version === 'v3' ? 'manifest-v3.json' : 'manifest-v4.json'
+  const p = fetch(new URL('source/' + file, document.baseURI).href, { cache: 'force-cache' })
     .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json() })
-    .then(function (m) { manifestCache = m; return m })
-    .catch(function (e) { manifestLoading = null; throw e })
-  return manifestLoading
+    .then(function (m) { manifestCache.set(version, m); return m })
+    .catch(function (e) { manifestLoading.delete(version); throw e })
+  manifestLoading.set(version, p)
+  return p
 }
 
 async function copyText(text) {
@@ -86,7 +103,7 @@ function shellHtml(m) {
     '<div class="tt-sb-filebar"><div class="tt-sb-path"><span class="tt-sb-dir"></span><strong class="tt-sb-name"></strong></div><div class="tt-sb-tools"><span class="tt-sb-lang"></span><span class="tt-sb-ln"></span><button type="button" class="tt-sb-copy">复制源码</button><a class="tt-sb-raw" href="#" target="_blank" rel="noopener">原文件 ↗</a></div></div>',
     '<div class="tt-sb-scroll" tabindex="0" aria-label="完整源码"><pre class="tt-sb-pre"><code class="tt-sb-code"></code></pre></div>',
     '</section>'
-  ].join('')
+  ].join('').replace('/ v3 · 只读', '/ ' + m.version + ' · 只读').replace('aria-label="v3 源文件列表"', 'aria-label="' + m.version + ' 源文件列表"')
 }
 
 export async function mountSourceBrowser(rootArg) {
@@ -94,9 +111,11 @@ export async function mountSourceBrowser(rootArg) {
   if (!root || root.dataset.mounted === '1') return
   root.dataset.mounted = '1'
   root.dataset.state = 'loading'
-  root.innerHTML = '<div class="tt-sb-loading"><i aria-hidden="true"></i><span>正在装载 v3 源文件索引…</span></div>'
+  const version = root.dataset.version || 'v4'
+  let seqCounter = 0
+  root.innerHTML = '<div class="tt-sb-loading"><i aria-hidden="true"></i><span>正在装载 ' + version + ' 源文件索引…</span></div>'
   let m
-  try { m = await getManifest() } catch (e) {
+  try { m = await getManifest(version) } catch (e) {
     root.dataset.state = 'error'
     root.innerHTML = '<div class="tt-sb-loading"><span>源文件索引加载失败，请刷新重试。</span></div>'
     return
@@ -122,7 +141,7 @@ export async function mountSourceBrowser(rootArg) {
     const f = fileMap.get(path)
     if (!f) return
     activePath = path
-    const seq = ++loadSeq
+    const seq = ++seqCounter
     root.querySelectorAll('.tt-sb-file').forEach(function (b) {
       const on = b.dataset.path === path
       b.classList.toggle('is-active', on)
@@ -130,7 +149,7 @@ export async function mountSourceBrowser(rootArg) {
     })
     dirEl.textContent = f.dir + '/'
     nameEl.textContent = f.name
-    langEl.textContent = f.lang === 'python' ? 'PY' : 'BAT'
+    langEl.textContent = f.lang === 'python' ? 'PY' : f.lang === 'rust' ? 'RS' : f.lang === 'toml' ? 'TOML' : f.lang === 'bat' ? 'BAT' : f.lang.toUpperCase()
     lineEl.textContent = f.lines + ' 行 · ' + (f.bytes / 1024).toFixed(1) + ' KB'
     rawEl.href = new URL(f.url, document.baseURI).href
     rawEl.setAttribute('download', f.name)
@@ -146,15 +165,15 @@ export async function mountSourceBrowser(rootArg) {
         text = await res.text()
         fileCache.set(path, text)
       }
-      if (seq !== loadSeq || !root.isConnected) return
-      codeEl.innerHTML = renderCode(text)
+      if (seq !== seqCounter || !root.isConnected) return
+      codeEl.innerHTML = renderCode(text, f.lang)
       scroller.scrollTop = 0
       copyBtn.disabled = false
       copyBtn.textContent = '复制源码'
       copyBtn.dataset.path = path
       main.dataset.loading = '0'
     } catch (e) {
-      if (seq !== loadSeq) return
+      if (seq !== seqCounter) return
       codeEl.innerHTML = '<span class="tt-sb-wait">// 读取失败，请检查网络后重试</span>'
       copyBtn.textContent = '复制源码'
       main.dataset.loading = '0'

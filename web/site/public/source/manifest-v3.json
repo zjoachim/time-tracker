@@ -1,0 +1,461 @@
+{
+ "product": "Time Tracker",
+ "version": "v3",
+ "runtime": "Python 3.14",
+ "license": "source-available",
+ "totalFiles": 46,
+ "totalLines": 6619,
+ "totalBytes": 234137,
+ "default": "v3/app/theme.py",
+ "groups": [
+  {
+   "id": "entry",
+   "label": "入口",
+   "title": "ENTRY",
+   "files": [
+    {
+     "path": "v3/run.py",
+     "lang": "python",
+     "name": "run.py",
+     "dir": "v3",
+     "url": "source/v3/run.py",
+     "lines": 232,
+     "bytes": 11128
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "label": "应用内核",
+   "title": "v3/app",
+   "files": [
+    {
+     "path": "v3/app/actions.py",
+     "lang": "python",
+     "name": "actions.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/actions.py",
+     "lines": 307,
+     "bytes": 10301
+    },
+    {
+     "path": "v3/app/audio.py",
+     "lang": "python",
+     "name": "audio.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/audio.py",
+     "lines": 85,
+     "bytes": 3044
+    },
+    {
+     "path": "v3/app/collector.py",
+     "lang": "python",
+     "name": "collector.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/collector.py",
+     "lines": 255,
+     "bytes": 8453
+    },
+    {
+     "path": "v3/app/config.py",
+     "lang": "python",
+     "name": "config.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/config.py",
+     "lines": 349,
+     "bytes": 9028
+    },
+    {
+     "path": "v3/app/db.py",
+     "lang": "python",
+     "name": "db.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/db.py",
+     "lines": 257,
+     "bytes": 10404
+    },
+    {
+     "path": "v3/app/export.py",
+     "lang": "python",
+     "name": "export.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/export.py",
+     "lines": 99,
+     "bytes": 3712
+    },
+    {
+     "path": "v3/app/foreground.py",
+     "lang": "python",
+     "name": "foreground.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/foreground.py",
+     "lines": 34,
+     "bytes": 1065
+    },
+    {
+     "path": "v3/app/iconart.py",
+     "lang": "python",
+     "name": "iconart.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/iconart.py",
+     "lines": 129,
+     "bytes": 4289
+    },
+    {
+     "path": "v3/app/icons.py",
+     "lang": "python",
+     "name": "icons.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/icons.py",
+     "lines": 162,
+     "bytes": 5379
+    },
+    {
+     "path": "v3/app/import_v2.py",
+     "lang": "python",
+     "name": "import_v2.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/import_v2.py",
+     "lines": 145,
+     "bytes": 5168
+    },
+    {
+     "path": "v3/app/log.py",
+     "lang": "python",
+     "name": "log.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/log.py",
+     "lines": 29,
+     "bytes": 736
+    },
+    {
+     "path": "v3/app/migrate.py",
+     "lang": "python",
+     "name": "migrate.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/migrate.py",
+     "lines": 129,
+     "bytes": 4230
+    },
+    {
+     "path": "v3/app/startup.py",
+     "lang": "python",
+     "name": "startup.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/startup.py",
+     "lines": 97,
+     "bytes": 2802
+    },
+    {
+     "path": "v3/app/store.py",
+     "lang": "python",
+     "name": "store.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/store.py",
+     "lines": 74,
+     "bytes": 1586
+    },
+    {
+     "path": "v3/app/theme.py",
+     "lang": "python",
+     "name": "theme.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/theme.py",
+     "lines": 344,
+     "bytes": 11769
+    },
+    {
+     "path": "v3/app/toast.py",
+     "lang": "python",
+     "name": "toast.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/toast.py",
+     "lines": 48,
+     "bytes": 1633
+    },
+    {
+     "path": "v3/app/tray.py",
+     "lang": "python",
+     "name": "tray.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/tray.py",
+     "lines": 346,
+     "bytes": 14093
+    },
+    {
+     "path": "v3/app/window.py",
+     "lang": "python",
+     "name": "window.py",
+     "dir": "v3/app",
+     "url": "source/v3/app/window.py",
+     "lines": 668,
+     "bytes": 24143
+    }
+   ]
+  },
+  {
+   "id": "ui",
+   "label": "界面页面",
+   "title": "v3/app/ui",
+   "files": [
+    {
+     "path": "v3/app/ui/category.py",
+     "lang": "python",
+     "name": "category.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/category.py",
+     "lines": 136,
+     "bytes": 4694
+    },
+    {
+     "path": "v3/app/ui/chart.py",
+     "lang": "python",
+     "name": "chart.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/chart.py",
+     "lines": 245,
+     "bytes": 7949
+    },
+    {
+     "path": "v3/app/ui/cumulative.py",
+     "lang": "python",
+     "name": "cumulative.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/cumulative.py",
+     "lines": 124,
+     "bytes": 4160
+    },
+    {
+     "path": "v3/app/ui/history.py",
+     "lang": "python",
+     "name": "history.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/history.py",
+     "lines": 156,
+     "bytes": 5214
+    },
+    {
+     "path": "v3/app/ui/hours.py",
+     "lang": "python",
+     "name": "hours.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/hours.py",
+     "lines": 100,
+     "bytes": 3529
+    },
+    {
+     "path": "v3/app/ui/overview.py",
+     "lang": "python",
+     "name": "overview.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/overview.py",
+     "lines": 203,
+     "bytes": 8145
+    },
+    {
+     "path": "v3/app/ui/pages.py",
+     "lang": "python",
+     "name": "pages.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/pages.py",
+     "lines": 63,
+     "bytes": 1900
+    },
+    {
+     "path": "v3/app/ui/placeholder.py",
+     "lang": "python",
+     "name": "placeholder.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/placeholder.py",
+     "lines": 7,
+     "bytes": 233
+    },
+    {
+     "path": "v3/app/ui/pomodoro.py",
+     "lang": "python",
+     "name": "pomodoro.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/pomodoro.py",
+     "lines": 220,
+     "bytes": 6878
+    },
+    {
+     "path": "v3/app/ui/settings.py",
+     "lang": "python",
+     "name": "settings.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/settings.py",
+     "lines": 209,
+     "bytes": 8703
+    },
+    {
+     "path": "v3/app/ui/shell.py",
+     "lang": "python",
+     "name": "shell.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/shell.py",
+     "lines": 118,
+     "bytes": 3893
+    },
+    {
+     "path": "v3/app/ui/trend.py",
+     "lang": "python",
+     "name": "trend.py",
+     "dir": "v3/app/ui",
+     "url": "source/v3/app/ui/trend.py",
+     "lines": 254,
+     "bytes": 8232
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "label": "预览与验收",
+   "title": "v3/tools",
+   "files": [
+    {
+     "path": "v3/tools/backfill_exe.py",
+     "lang": "python",
+     "name": "backfill_exe.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/backfill_exe.py",
+     "lines": 57,
+     "bytes": 1726
+    },
+    {
+     "path": "v3/tools/icon_variants.py",
+     "lang": "python",
+     "name": "icon_variants.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/icon_variants.py",
+     "lines": 125,
+     "bytes": 4555
+    },
+    {
+     "path": "v3/tools/make_icon.py",
+     "lang": "python",
+     "name": "make_icon.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/make_icon.py",
+     "lines": 35,
+     "bytes": 984
+    },
+    {
+     "path": "v3/tools/preview.py",
+     "lang": "python",
+     "name": "preview.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/preview.py",
+     "lines": 38,
+     "bytes": 1145
+    },
+    {
+     "path": "v3/tools/run_tests.py",
+     "lang": "python",
+     "name": "run_tests.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/run_tests.py",
+     "lines": 49,
+     "bytes": 1581
+    },
+    {
+     "path": "v3/tools/selftest_db.py",
+     "lang": "python",
+     "name": "selftest_db.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_db.py",
+     "lines": 45,
+     "bytes": 1626
+    },
+    {
+     "path": "v3/tools/selftest_dir.py",
+     "lang": "python",
+     "name": "selftest_dir.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_dir.py",
+     "lines": 60,
+     "bytes": 1989
+    },
+    {
+     "path": "v3/tools/selftest_import.py",
+     "lang": "python",
+     "name": "selftest_import.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_import.py",
+     "lines": 63,
+     "bytes": 2714
+    },
+    {
+     "path": "v3/tools/selftest_migrate.py",
+     "lang": "python",
+     "name": "selftest_migrate.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_migrate.py",
+     "lines": 81,
+     "bytes": 3236
+    },
+    {
+     "path": "v3/tools/selftest_newuser.py",
+     "lang": "python",
+     "name": "selftest_newuser.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_newuser.py",
+     "lines": 105,
+     "bytes": 4208
+    },
+    {
+     "path": "v3/tools/selftest_robust.py",
+     "lang": "python",
+     "name": "selftest_robust.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_robust.py",
+     "lines": 48,
+     "bytes": 1496
+    },
+    {
+     "path": "v3/tools/selftest_window.py",
+     "lang": "python",
+     "name": "selftest_window.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/selftest_window.py",
+     "lines": 227,
+     "bytes": 10142
+    },
+    {
+     "path": "v3/tools/set_experiment_dir.py",
+     "lang": "python",
+     "name": "set_experiment_dir.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/set_experiment_dir.py",
+     "lines": 21,
+     "bytes": 886
+    },
+    {
+     "path": "v3/tools/smoke_collector.py",
+     "lang": "python",
+     "name": "smoke_collector.py",
+     "dir": "v3/tools",
+     "url": "source/v3/tools/smoke_collector.py",
+     "lines": 27,
+     "bytes": 894
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "label": "构建",
+   "title": "BUILD",
+   "files": [
+    {
+     "path": "v3/build.bat",
+     "lang": "bat",
+     "name": "build.bat",
+     "dir": "v3",
+     "url": "source/v3/build.bat",
+     "lines": 14,
+     "bytes": 462
+    }
+   ]
+  }
+ ]
+}

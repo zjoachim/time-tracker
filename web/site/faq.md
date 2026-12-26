@@ -1,55 +1,15 @@
 # 常见问题
 
-## 需要安装吗？
-
-不需要。下载 `TimeTracker-v4.zip`（约 2.3MB），解压出 `time-tracker.exe`（约 5.1MB 单文件），双击就能用。v4 由 Rust 编译，不依赖 Python、Pillow 或 WebView2，也没有首次运行解包。程序不写注册表（可选的开机自启只写 `HKCU` 一个键），不需要管理员权限。
-
-## 数据保存在哪里？
-
-v4 默认在 `%LOCALAPPDATA%\TimeTracker\程序使用记录\`，用 SQLite 存，数据库名 `time-tracker.db`，与 v3 的表结构相同。设置页可以把位置改到任意目录，例如 `D:\我的数据`。如果 AppData 不可写，会依次回退到 exe 同目录的 `程序使用记录` 或系统临时目录。
-
-## 从 v3 / v2 升级，数据会丢吗？
-
-不会。第一次运行 v4 会自动寻找并导入 v3 的 `v3.db` 或更早的 v2 桌面数据，原文件保留。重复运行不会重复累加；设置页不再需要手动点「导入旧版数据」。v1 的旧 JSON 不在自动迁移范围内。
-
-## 换电脑怎么迁移？
-
-设置页「打开」定位到数据目录，把整个 `程序使用记录` 目录复制到新电脑，再在设置页把位置指过去（或者覆盖默认位置的同名目录）。也可以直接把新位置指到复制好的目录，迁移时会逐文件校验。
-
-## 支持导出什么格式？
-
-PDF。概览页右上角「导出 PDF」在数据目录生成 `报告_YYYY-MM-DD.pdf`，包含今日明细、累计排行和分类汇总。v4 的 PDF 每页是整幅位图，可读可打印，但文字不能搜索或复制；CSV 导出在 v3 已取消。
-
-## 为什么有些程序没有被记录？
-
-Time Tracker 按「前台窗口」计时，所以：没有窗口的后台服务不会出现；同一程序开了多个窗口会合并成一条记录；UWP 系统应用（计算器、照片、设置等）会穿透到真实进程，可以正常记到。
-
-## 需要联网吗？
-
-不需要。程序完全离线，数据只存本机，唯一的网络动作是你自己点下载。
-
-## v4 新在哪里？
-
-v4 是同功能的原生重写：界面从 Python + Pillow 换成 Rust + Win32 GDI，常驻私有工作集从约 50MB 降到约 6.6MB，单文件约 5.1MB。新增全屏翻页时钟、更连贯的页签 / 图表 / 列表动效、采集线程自愈与退出同步落库；九页、番茄钟、每日目标、PDF 导出和 SQLite 三表都保留。
-
-## 内存为什么比上一代小这么多？
-
-v2 用 WebView2 承载 Vue，光浏览器子进程约 360MB；v3 用 Python + Pillow 自绘，常驻约 50MB；v4 去掉了 Python 运行时，由 Rust 直接调用 Win32 GDI 画到自绘画布。v4 主界面私有工作集实测约 6.6MB，打开全屏翻页时钟的临时峰值约 14MB，Esc 退出后释放。
-
-## 关掉窗口后程序还在？
-
-有意这样设计的：点 X 会收进托盘继续计时。右键托盘图标可以「显示窗口」或「退出」。也可以从顶栏「翻页时钟」进入全屏时钟，再按 Esc 返回，采集不会中断。
-
-## 杀毒软件报毒？
-
-v4 仍是未签名的个人作品 exe，偶发误报可以加白名单。也可以从 [GitHub 仓库](https://github.com/zjoachim/time-tracker) 查看源码，在 `v4` 目录用 Rust 工具链 `cargo build --release` 自行编译。
-
-## v1、v2、v3、v4 有什么区别？
-
-详见[版本区别](/guide#版本区别)：v4 是当前版本（Rust + Win32 GDI、9 个页面 + 全屏翻页时钟、主界面约 6.6MB、自动迁移旧数据）；v3 是最后一代 Python + Pillow 实现，约 50MB；v2 基于 WebView2，约 360MB；v1 是最早的单文件 tkinter 版本。
-
-## 为什么下载的是 zip 不是 exe？
-
-因为程序没有代码签名：网页直接下发 `.exe` 时 Edge 会拦一道「通常不会下载」，压缩包不触发。解开 zip 就是 `time-tracker.exe`，双击运行。
-
-如果解压后运行仍被杀软拦截，处理方式和上面「杀毒软件报毒？」一样。
+<details class="tt-faq-card" role="listitem" open><summary>需要安装吗？</summary><div class="tt-faq-inner"><p>不需要。下载 <code>TimeTracker-v4.zip</code>（约 2.3MB），解压出 <code>time-tracker.exe</code>（约 5.1MB 单文件），双击就能用。v4 由 Rust 编译，不依赖 Python、Pillow 或 WebView2，也没有首次运行解包。程序不写注册表（可选的开机自启只写 <code>HKCU</code> 一个键），不需要管理员权限。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>数据保存在哪里？</summary><div class="tt-faq-inner"><p>v4 默认在 <code>%LOCALAPPDATA%\TimeTracker\程序使用记录\</code>，用 SQLite 存，数据库名 <code>time-tracker.db</code>，与 v3 的表结构相同。设置页可以把位置改到任意目录，例如 <code>D:\我的数据</code>。如果 AppData 不可写，会依次回退到 exe 同目录的 <code>程序使用记录</code> 或系统临时目录。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>从 v3 / v2 升级，数据会丢吗？</summary><div class="tt-faq-inner"><p>不会。第一次运行 v4 会自动寻找并导入 v3 的 <code>v3.db</code> 或更早的 v2 桌面数据，原文件保留。重复运行不会重复累加；设置页不再需要手动点「导入旧版数据」。v1 的旧 JSON 不在自动迁移范围内。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>换电脑怎么迁移？</summary><div class="tt-faq-inner"><p>设置页「打开」定位到数据目录，把整个 <code>程序使用记录</code> 目录复制到新电脑，再在设置页把位置指过去（或者覆盖默认位置的同名目录）。也可以直接把新位置指到复制好的目录，迁移时会逐文件校验。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>支持导出什么格式？</summary><div class="tt-faq-inner"><p>PDF。概览页右上角「导出 PDF」在数据目录生成 <code>报告_YYYY-MM-DD.pdf</code>，包含今日明细、累计排行和分类汇总。v4 的 PDF 每页是整幅位图，可读可打印，但文字不能搜索或复制；CSV 导出在 v3 已取消。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>为什么有些程序没有被记录？</summary><div class="tt-faq-inner"><p>Time Tracker 按「前台窗口」计时，所以：没有窗口的后台服务不会出现；同一程序开了多个窗口会合并成一条记录；UWP 系统应用（计算器、照片、设置等）会穿透到真实进程，可以正常记到。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>需要联网吗？</summary><div class="tt-faq-inner"><p>不需要。程序完全离线，数据只存本机，唯一的网络动作是你自己点下载。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>v4 新在哪里？</summary><div class="tt-faq-inner"><p>v4 是同功能的原生重写：界面从 Python + Pillow 换成 Rust + Win32 GDI，常驻私有工作集从约 50MB 降到约 6.6MB，单文件约 5.1MB。新增全屏翻页时钟、更连贯的页签 / 图表 / 列表动效、采集线程自愈与退出同步落库；九页、番茄钟、每日目标、PDF 导出和 SQLite 三表都保留。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>内存为什么比上一代小这么多？</summary><div class="tt-faq-inner"><p>v2 当年把界面观感放在第一位，选了 WebView2 承载 Vue + ECharts，光浏览器子进程就约 360MB；回头看，那是为了漂亮而把性能与效率放到了后面。v3 改用 Python + Pillow 自绘，常驻降到约 50MB；v4 去掉了 Python 运行时，由 Rust 直接调用 Win32 GDI 画到自绘画布。v4 主界面私有工作集实测约 6.6MB，打开全屏翻页时钟的临时峰值约 14MB，Esc 退出后释放。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>关掉窗口后程序还在？</summary><div class="tt-faq-inner"><p>有意这样设计的：点 X 会收进托盘继续计时。右键托盘图标可以「显示窗口」或「退出」。也可以从顶栏「翻页时钟」进入全屏时钟，再按 Esc 返回，采集不会中断。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>杀毒软件报毒？</summary><div class="tt-faq-inner"><p>v4 仍是未签名的个人作品 exe，偶发误报可以加白名单。也可以从 <a href="https://github.com/zjoachim/time-tracker">GitHub 仓库</a> 查看源码，在 <code>v4</code> 目录用 Rust 工具链 <code>cargo build --release</code> 自行编译。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>v1、v2、v3、v4 有什么区别？</summary><div class="tt-faq-inner"><p>详见<a href="/guide#版本区别">版本区别</a>：v4 是当前版本（Rust + Win32 GDI、9 个页面 + 全屏翻页时钟、主界面约 6.6MB、自动迁移旧数据）；v3 是最后一代 Python + Pillow 实现，约 50MB；v2 基于 WebView2，约 360MB；v1 是最早的单文件 tkinter 版本。</p></div></details>
+<details class="tt-faq-card" role="listitem"><summary>为什么下载的是 zip 不是 exe？</summary><div class="tt-faq-inner"><p>因为程序没有代码签名：网页直接下发 <code>.exe</code> 时 Edge 会拦一道「通常不会下载」，压缩包不触发。解开 zip 就是 <code>time-tracker.exe</code>，双击运行。</p><p>如果解压后运行仍被杀软拦截，处理方式和上面「杀毒软件报毒？」一样。</p></div></details>

@@ -2112,6 +2112,62 @@ html.tt-changelog-mode .aside-curtain,
 html.tt-source-mode .aside-curtain,
 html.tt-faq-mode .aside-curtain { display: none !important; }
 
+/* FAQ 静态索引卡：构建后直接是原生 details/summary，折叠不依赖运行时脚本，缓存旧 JS 也不会退化成散落行内代码 */
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card { display: block; overflow: hidden; }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary { list-style: none; position: relative; display: block; margin: 0; padding: 16px 48px 15px 58px; border-bottom: 1px solid transparent; color: #08090c; font-family: var(--tt-font-display); font-size: 21px; font-weight: 400; line-height: 1.35; letter-spacing: 0; cursor: pointer; user-select: none; transition: background-color .2s ease; }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary::-webkit-details-marker { display: none; }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary:hover { background: rgba(8,9,12,.035); }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary:focus-visible { outline: 2px solid #08090c; outline-offset: -3px; }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card[open] > summary { border-bottom-color: rgba(8,9,12,.22); }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary::after { content: "+"; position: absolute; right: 16px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #08090c; color: #08090c; background: transparent; font-family: var(--tt-font-mono); font-size: 15px; font-weight: 500; line-height: 1; transform: translateY(-50%); transition: background-color .2s ease, color .2s ease; }
+html.tt-faq-mode .vp-doc._faq details.tt-faq-card[open] > summary::after { content: "−"; background: #08090c; color: #eae7dd; }
+@media (max-width: 860px) {
+  html.tt-faq-mode .vp-doc._faq details.tt-faq-card > summary { padding: 16px 48px 15px 54px; font-size: 20px; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   源代码页：v4 / v3 双档案阅览室与两代说明（沿用纸面档案外壳）
+   ══════════════════════════════════════════════════════════════ */
+html.tt-source-mode .vp-doc._source .tt-arch { position: relative; margin: 14px 0 26px; }
+html.tt-source-mode .vp-doc._source .tt-arch-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch { display: inline-flex; flex-wrap: wrap; margin: 0 0 14px; border: 1px solid #08090c; background: rgba(8,9,12,.045); }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 9px; row-gap: 2px; padding: 11px 20px 10px 15px; cursor: pointer; color: #08090c; border-right: 1px solid #08090c; transition: background-color .18s ease, color .18s ease; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label:last-child { border-right: 0; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label > span { font-family: var(--tt-font-mono); font-size: 13px; font-weight: 600; letter-spacing: -.02em; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label > strong { font-family: var(--tt-font-display); font-size: 21px; font-weight: 400; line-height: 1.1; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label > small { grid-column: 1 / -1; font-family: var(--tt-font-mono); font-size: 8px; font-weight: 500; letter-spacing: .09em; opacity: .58; }
+html.tt-source-mode .vp-doc._source .tt-arch-switch label:hover { background: rgba(8,9,12,.09); }
+html.tt-source-mode .vp-doc._source #tt-arch-v4:checked ~ .tt-arch-switch label[for="tt-arch-v4"],
+html.tt-source-mode .vp-doc._source #tt-arch-v3:checked ~ .tt-arch-switch label[for="tt-arch-v3"] { background: #08090c; color: #eae7dd; }
+html.tt-source-mode .vp-doc._source #tt-arch-v4:focus-visible ~ .tt-arch-switch label[for="tt-arch-v4"],
+html.tt-source-mode .vp-doc._source #tt-arch-v3:focus-visible ~ .tt-arch-switch label[for="tt-arch-v3"] { outline: 2px solid #08090c; outline-offset: 3px; }
+html.tt-source-mode .vp-doc._source .tt-arch-panel { display: none; }
+html.tt-source-mode .vp-doc._source #tt-arch-v4:checked ~ .tt-arch-panels .tt-arch-panel[data-arch="v4"],
+html.tt-source-mode .vp-doc._source #tt-arch-v3:checked ~ .tt-arch-panels .tt-arch-panel[data-arch="v3"] { display: block; }
+html.tt-source-mode .vp-doc._source .tt-v4-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 22px 0 8px; }
+html.tt-source-mode .vp-doc._source .tt-v4-grid article { position: relative; padding: 18px 19px 17px; border: 1px solid rgba(8,9,12,.42); background: rgba(255,255,255,.31); box-shadow: 5px 5px 0 rgba(8,9,12,.1); }
+html.tt-source-mode .vp-doc._source .tt-v4-grid article > span { display: block; margin-bottom: 8px; color: rgba(8,9,12,.55); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; letter-spacing: .12em; }
+html.tt-source-mode .vp-doc._source .tt-v4-grid h3 { margin: 0 0 7px !important; padding: 0 !important; border: 0 !important; color: #08090c !important; font-family: var(--tt-font-display); font-size: 24px !important; font-weight: 400 !important; line-height: 1.15; letter-spacing: -.01em; }
+html.tt-source-mode .vp-doc._source .tt-v4-grid p { margin: 0 !important; color: rgba(8,9,12,.8) !important; font-size: 13px !important; line-height: 1.8 !important; }
+html.tt-source-mode .vp-doc._source .tt-v4-grid code { padding: 1px 4px; border: 1px solid rgba(8,9,12,.15); background: rgba(8,9,12,.06); color: #08090c; font-family: var(--tt-font-mono); font-size: .92em; }
+html.tt-source-mode .vp-doc._source .tt-v3-flow { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 22px 0 20px; background: #08090c; color: #eae7dd; box-shadow: 6px 6px 0 rgba(8,9,12,.13); }
+html.tt-source-mode .vp-doc._source .tt-v3-flow > div { position: relative; padding: 16px 16px 15px; border-right: 1px solid rgba(234,231,221,.18); min-width: 0; }
+html.tt-source-mode .vp-doc._source .tt-v3-flow > div:last-child { border-right: 0; }
+html.tt-source-mode .vp-doc._source .tt-v3-flow b { display: inline-grid; place-items: center; width: 27px; height: 23px; margin-bottom: 10px; background: #eae7dd; color: #08090c; font-family: var(--tt-font-mono); font-size: 8.5px; font-weight: 600; line-height: 1; }
+html.tt-source-mode .vp-doc._source .tt-v3-flow span { display: block; margin-bottom: 5px; color: #f3f1e9; font-family: var(--tt-font-display); font-size: 21px; line-height: 1.2; }
+html.tt-source-mode .vp-doc._source .tt-v3-flow small { display: block; color: rgba(234,231,221,.62); font-size: 10.5px; line-height: 1.65; }
+html.tt-source-mode .vp-doc._source .tt-src-browser .tt-sb-copy { white-space: nowrap; }
+@media (max-width: 720px) {
+  html.tt-source-mode .vp-doc._source .tt-arch-switch { display: flex; width: 100%; }
+  html.tt-source-mode .vp-doc._source .tt-arch-switch label { flex: 1; min-width: 0; padding: 10px 10px 9px; }
+  html.tt-source-mode .vp-doc._source .tt-arch-switch label > strong { font-size: 17px; }
+  html.tt-source-mode .vp-doc._source .tt-arch-switch label > small { display: none; }
+  html.tt-source-mode .vp-doc._source .tt-v4-grid { grid-template-columns: 1fr; gap: 11px; }
+  html.tt-source-mode .vp-doc._source .tt-v3-flow { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  html.tt-source-mode .vp-doc._source .tt-v3-flow > div:nth-child(2) { border-right: 0; }
+  html.tt-source-mode .vp-doc._source .tt-v3-flow > div:nth-child(-n+2) { border-bottom: 1px solid rgba(234,231,221,.18); }
+}
+
 /* 展台说明改为卡片下方纸面图注：不再用深色渐变盖住应用截图底部，趋势的横轴与曲线底线保持完整可见 */
 .tt-showcase .tt-shot { overflow: visible; }
 .tt-showcase .tt-shot img { border-radius: 3px; }

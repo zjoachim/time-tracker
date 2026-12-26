@@ -1,0 +1,256 @@
+{
+ "product": "Time Tracker",
+ "version": "v4",
+ "runtime": "Rust edition 2024 · Win32 GDI",
+ "license": "source-available",
+ "totalFiles": 24,
+ "totalLines": 17441,
+ "totalBytes": 681002,
+ "default": "v4/src/main.rs",
+ "groups": [
+  {
+   "id": "entry",
+   "label": "启动与构建",
+   "title": "ENTRY / BUILD",
+   "files": [
+    {
+     "path": "v4/Cargo.toml",
+     "lang": "toml",
+     "name": "Cargo.toml",
+     "dir": "v4",
+     "url": "source/v4/Cargo.toml",
+     "lines": 26,
+     "bytes": 1330
+    },
+    {
+     "path": "v4/build.rs",
+     "lang": "rust",
+     "name": "build.rs",
+     "dir": "v4",
+     "url": "source/v4/build.rs",
+     "lines": 363,
+     "bytes": 12345
+    },
+    {
+     "path": "v4/src/main.rs",
+     "lang": "rust",
+     "name": "main.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/main.rs",
+     "lines": 209,
+     "bytes": 8338
+    },
+    {
+     "path": "v4/src/pages/dirstats.rs",
+     "lang": "rust",
+     "name": "dirstats.rs",
+     "dir": "v4/src/pages",
+     "url": "source/v4/src/pages/dirstats.rs",
+     "lines": 289,
+     "bytes": 11209
+    }
+   ]
+  },
+  {
+   "id": "ui",
+   "label": "窗口与自绘",
+   "title": "WINDOW / RENDER",
+   "files": [
+    {
+     "path": "v4/src/anim.rs",
+     "lang": "rust",
+     "name": "anim.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/anim.rs",
+     "lines": 450,
+     "bytes": 15180
+    },
+    {
+     "path": "v4/src/flipclock.rs",
+     "lang": "rust",
+     "name": "flipclock.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/flipclock.rs",
+     "lines": 619,
+     "bytes": 23027
+    },
+    {
+     "path": "v4/src/iconart.rs",
+     "lang": "rust",
+     "name": "iconart.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/iconart.rs",
+     "lines": 133,
+     "bytes": 5311
+    },
+    {
+     "path": "v4/src/icons.rs",
+     "lang": "rust",
+     "name": "icons.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/icons.rs",
+     "lines": 311,
+     "bytes": 11013
+    },
+    {
+     "path": "v4/src/mem.rs",
+     "lang": "rust",
+     "name": "mem.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/mem.rs",
+     "lines": 38,
+     "bytes": 1186
+    },
+    {
+     "path": "v4/src/pages.rs",
+     "lang": "rust",
+     "name": "pages.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/pages.rs",
+     "lines": 3705,
+     "bytes": 154703
+    },
+    {
+     "path": "v4/src/render.rs",
+     "lang": "rust",
+     "name": "render.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/render.rs",
+     "lines": 1181,
+     "bytes": 49232
+    },
+    {
+     "path": "v4/src/theme.rs",
+     "lang": "rust",
+     "name": "theme.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/theme.rs",
+     "lines": 180,
+     "bytes": 5782
+    },
+    {
+     "path": "v4/src/ui.rs",
+     "lang": "rust",
+     "name": "ui.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/ui.rs",
+     "lines": 2446,
+     "bytes": 101846
+    },
+    {
+     "path": "v4/src/win.rs",
+     "lang": "rust",
+     "name": "win.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/win.rs",
+     "lines": 1346,
+     "bytes": 50902
+    },
+    {
+     "path": "v4/src/tray/toast.rs",
+     "lang": "rust",
+     "name": "toast.rs",
+     "dir": "v4/src/tray",
+     "url": "source/v4/src/tray/toast.rs",
+     "lines": 754,
+     "bytes": 28138
+    }
+   ]
+  },
+  {
+   "id": "signal",
+   "label": "采集与监督",
+   "title": "COLLECT / SUPERVISE",
+   "files": [
+    {
+     "path": "v4/src/audio.rs",
+     "lang": "rust",
+     "name": "audio.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/audio.rs",
+     "lines": 49,
+     "bytes": 1796
+    },
+    {
+     "path": "v4/src/collector.rs",
+     "lang": "rust",
+     "name": "collector.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/collector.rs",
+     "lines": 844,
+     "bytes": 33277
+    },
+    {
+     "path": "v4/src/startup.rs",
+     "lang": "rust",
+     "name": "startup.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/startup.rs",
+     "lines": 144,
+     "bytes": 4749
+    },
+    {
+     "path": "v4/src/supervisor.rs",
+     "lang": "rust",
+     "name": "supervisor.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/supervisor.rs",
+     "lines": 1263,
+     "bytes": 48418
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "label": "存储与迁移",
+   "title": "STORE / LEGACY",
+   "files": [
+    {
+     "path": "v4/src/config.rs",
+     "lang": "rust",
+     "name": "config.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/config.rs",
+     "lines": 326,
+     "bytes": 11498
+    },
+    {
+     "path": "v4/src/db.rs",
+     "lang": "rust",
+     "name": "db.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/db.rs",
+     "lines": 598,
+     "bytes": 21376
+    },
+    {
+     "path": "v4/src/legacy.rs",
+     "lang": "rust",
+     "name": "legacy.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/legacy.rs",
+     "lines": 1300,
+     "bytes": 48804
+    },
+    {
+     "path": "v4/src/pdf.rs",
+     "lang": "rust",
+     "name": "pdf.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/pdf.rs",
+     "lines": 583,
+     "bytes": 21422
+    },
+    {
+     "path": "v4/src/tray.rs",
+     "lang": "rust",
+     "name": "tray.rs",
+     "dir": "v4/src",
+     "url": "source/v4/src/tray.rs",
+     "lines": 284,
+     "bytes": 10120
+    }
+   ]
+  }
+ ]
+}

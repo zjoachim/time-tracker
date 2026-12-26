@@ -972,7 +972,7 @@ export function refreshFx(isHomeArg) {
     dotActive = true
     resizeDotGrid()
     if (document.documentElement.classList.contains('tt-source-mode')) {
-      import('./source-browser.js').then(function (mod) { mod.mountSourceBrowser(document.getElementById('tt-src-browser')) }).catch(function (e) { console.warn('[source] browser load failed', e) })
+      import('./source-browser.js').then(function (mod) { document.querySelectorAll('.tt-src-browser').forEach(function (el) { mod.mountSourceBrowser(el) }) }).catch(function (e) { console.warn('[source] browser load failed', e) })
     }
     initDocsNow()
     requestAnimationFrame(initDocsNow)

@@ -111,7 +111,7 @@ v4 默认数据在：
 | 页面 | 4 个 | 7 个 | 9 个 | 9 个 + 全屏翻页时钟 |
 | 导出 | CSV | CSV + PDF | PDF（文本可检索） | PDF（整页位图） |
 | 数据 | 桌面 JSON | 桌面 JSON | `%LOCALAPPDATA%\AppTimer`，`v3.db` | `%LOCALAPPDATA%\TimeTracker`，`time-tracker.db`；自动迁移 v2 / v3 |
-| 常驻内存 | — | 约 360MB | 约 50MB | 主界面约 6.6MB，翻页时钟临时约 14MB |
+| 常驻内存 | — | 约 360MB（为界面美观选用 WebView2，性能效率被放到后面） | 约 50MB | 主界面约 6.6MB，翻页时钟临时约 14MB |
 | 系统 | Win10 / 11 | Win11 推荐 | Win10 / 11 | Win10 / 11 |
 
 内存口径为任务管理器 `WorkingSetPrivate`（v4 主界面实测约 6.61MB，全屏翻页时钟约 14.09MB；总 WorkingSet 分别约 9MB / 17.5MB）。v4 的 exe 约 5.1MB，zip 约 2.3MB。
