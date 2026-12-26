@@ -15,6 +15,7 @@
 //   Uiverse — Back to top (https://uiverse.io/vinodjangid07/afraid-falcon-17)
 
 import { refreshDeck } from './deck.js'
+import { initExploded } from './exploded.js'
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const isReduced = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -957,6 +958,7 @@ export function refreshFx(isHomeArg) {
     ensureHeroGhost()
     ensureInstrumentDial()
     refreshDeck(true)
+    initExploded()
   } else {
     stopHeroSparkles()
     stopHomeFx()
