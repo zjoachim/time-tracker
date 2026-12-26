@@ -75,6 +75,11 @@ function schedule() { if (!raf) raf = requestAnimationFrame(draw) }
 
 export function initTocMarker() {
   if (typeof window === 'undefined') return
+  // 等页面 load（Vue hydration 完成）后再往 outline 里插标记，避免 hydration mismatch
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', function () { initTocMarker() }, { once: true })
+    return
+  }
   if (!bound) {
     bound = true
     window.addEventListener('scroll', schedule, { passive: true })

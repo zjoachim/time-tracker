@@ -69,11 +69,20 @@ export default {
       setTimeout(() => refreshFx(isHome()), 180)
     }
 
-    // 首屏：等空闲再拉 three，不跟正文抢带宽
-    const idle = window.requestIdleCallback
-      ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
-      : (fn) => setTimeout(fn, 350)
+    // 首屏：等页面 load（Vue hydration 完成）并空闲后再拉 three，不跟正文抢带宽、也不打乱 hydration
+    function startHome() {
+      const idle = window.requestIdleCallback
+        ? (fn) => window.requestIdleCallback(fn, { timeout: 900 })
+        : (fn) => setTimeout(fn, 60)
+      idle(() => { syncHero(); initTocMarker(); refreshFx(isHome()) })
+    }
     initFxOnce()
-    idle(() => { syncHero(); initTocMarker(); refreshFx(isHome()) })
+    if (document.readyState === 'complete') {
+      requestAnimationFrame(() => requestAnimationFrame(startHome))
+    } else {
+      window.addEventListener('load', function () {
+        requestAnimationFrame(() => requestAnimationFrame(startHome))
+      }, { once: true })
+    }
   },
 }

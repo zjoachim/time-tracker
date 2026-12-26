@@ -11,6 +11,12 @@
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const isReduced = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// 等 Vue hydration 完成后再往它管理的 DOM 里加节点（hydrate 期间插入会被覆盖并报 mismatch）
+function afterReady(fn) {
+  if (typeof document === 'undefined') return
+  if (document.readyState === 'complete') { fn(); return }
+  window.addEventListener('load', function onLoad() { window.removeEventListener('load', onLoad); fn() }, { once: true })
+}
 
 let inited = false
 
@@ -173,8 +179,10 @@ function onDotLeave() {
 
 // ───────────────────────── 4. Hero Sparkles ─────────────────────────
 let hs = null // { canvas, ctx, parts, raf, w, h, dpr, main }
+let hsRetry = 0
 
 function stopHeroSparkles() {
+  if (hsRetry) { clearTimeout(hsRetry); hsRetry = 0 }
   if (!hs) return
   if (hs.raf) cancelAnimationFrame(hs.raf)
   if (hs.ro) hs.ro.disconnect()
@@ -183,8 +191,12 @@ function stopHeroSparkles() {
 }
 function startHeroSparkles() {
   if (isReduced()) { stopHeroSparkles(); return }
+  if (typeof document !== 'undefined' && document.readyState !== 'complete') { afterReady(startHeroSparkles); return }
   const main = document.querySelector('.VPHome .VPHero .main')
-  if (!main) return
+  if (!main) {
+    if (!hsRetry) hsRetry = setTimeout(function () { hsRetry = 0; if (document.querySelector('.VPHome')) startHeroSparkles() }, 180)
+    return
+  }
   if (hs && hs.main === main) return
   stopHeroSparkles()
   const canvas = document.createElement('canvas')
@@ -349,6 +361,7 @@ function updateBackTop() {
 
 // ───────────────────────── 8. Docs init / page sync ─────────────────────────
 function initDocsNow() {
+  if (typeof document !== 'undefined' && document.readyState !== 'complete') { afterReady(initDocsNow); return }
   if (document.querySelector('.VPHome')) return
   const doc = document.querySelector('.vp-doc')
   if (!doc) return
