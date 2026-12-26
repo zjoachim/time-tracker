@@ -14,7 +14,10 @@ export default defineConfig({
   // 文档页不输出这条预载，仍不会下载 three / 点云代码。
   transformHead({ pageData }) {
     if (pageData.relativePath === 'index.md') {
-      return [['link', { rel: 'modulepreload', href: 'assets/chunks/hero.js' }]]
+      return [
+        ['link', { rel: 'modulepreload', href: 'assets/chunks/hero.js' }],
+        ['link', { rel: 'modulepreload', href: 'assets/chunks/hero-boot.js' }],
+      ]
     }
   },
 
@@ -27,6 +30,7 @@ export default defineConfig({
           chunkFileNames(chunk) {
             const id = String(chunk.facadeModuleId || '').replace(/\\/g, '/')
             if (id.endsWith('/hero/index.js')) return 'assets/chunks/hero.js'
+            if (id.endsWith('/hero/boot.js')) return 'assets/chunks/hero-boot.js'
             return 'assets/chunks/[name]-[hash].js'
           },
         },
