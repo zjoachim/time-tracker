@@ -1907,6 +1907,175 @@ html.tt-source-mode .vp-doc._source .tt-sb-wait { display: inline-block; padding
 }
 
 
+/* ══════════════════════════════════════════════════════════════
+   第十二批：一套文档，四种纸面形态
+   使用指南＝暖纸操作手册；常见问题＝深色工作台上的索引卡；
+   更新日志＝版本校准公报；源代码＝既有纸面技术档案。
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 共用纸面：指南与更新日志 ── */
+html.tt-guide-mode, html.tt-changelog-mode { background: #eae7dd; scrollbar-color: rgba(8,9,12,.38) #eae7dd; }
+html.tt-guide-mode body, html.tt-changelog-mode body {
+  color: #08090c; background-color: #eae7dd;
+  background-image: radial-gradient(85% 70% at 18% 0%, rgba(255,255,255,.64), transparent 62%), linear-gradient(rgba(8,9,12,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(8,9,12,.055) 1px, transparent 1px), linear-gradient(rgba(8,9,12,.036) 1px, transparent 1px), linear-gradient(90deg, rgba(8,9,12,.036) 1px, transparent 1px);
+  background-size: auto, 160px 160px, 160px 160px, 32px 32px, 32px 32px; background-attachment: fixed;
+}
+html.tt-guide-mode body::after, html.tt-changelog-mode body::after { opacity: .13; mix-blend-mode: multiply; animation: none; }
+html.tt-guide-mode #hero-clock-canvas, html.tt-changelog-mode #hero-clock-canvas { opacity: 0 !important; pointer-events: none !important; }
+html.tt-guide-mode .VPContent, html.tt-changelog-mode .VPContent { color: #08090c; background: transparent !important; }
+html.tt-guide-mode .VPDoc, html.tt-changelog-mode .VPDoc { --vp-c-text-1: #08090c; --vp-c-text-2: rgba(8,9,12,.64); --vp-c-divider: rgba(8,9,12,.22); color: #08090c; }
+html.tt-guide-mode .VPDoc .container { max-width: 1240px !important; }
+html.tt-guide-mode .VPDoc .content { max-width: 880px !important; padding-left: 24px; padding-right: 24px; }
+html.tt-source-mode .tt-backtop, html.tt-guide-mode .tt-backtop, html.tt-changelog-mode .tt-backtop { color: #08090c; border-color: rgba(8,9,12,.35); background: rgba(234,231,221,.9); }
+html.tt-guide-mode .tt-backtop:hover, html.tt-changelog-mode .tt-backtop:hover { color: #eae7dd; border-color: #08090c; background: #08090c; box-shadow: none; }
+html.tt-guide-mode .tt-backtop-track, html.tt-changelog-mode .tt-backtop-track { stroke: rgba(8,9,12,.17); }
+html.tt-guide-mode .tt-backtop-prog, html.tt-changelog-mode .tt-backtop-prog { stroke: rgba(8,9,12,.78); }
+html.tt-guide-mode .tt-toc-marker, html.tt-changelog-mode .tt-toc-marker { background: #08090c !important; }
+html.tt-guide-mode #tt-progress, html.tt-changelog-mode #tt-progress { background: linear-gradient(90deg, rgba(8,9,12,.25), #08090c); box-shadow: none; }
+html.tt-guide-mode #tt-dotgrid, html.tt-changelog-mode #tt-dotgrid { background-image: radial-gradient(circle, rgba(8,9,12,.23) 1px, transparent 1.45px); }
+html.tt-guide-mode .vp-doc > .tt-trace-beam, html.tt-changelog-mode .vp-doc > .tt-trace-beam { background: linear-gradient(to bottom, rgba(8,9,12,.05), rgba(8,9,12,.18)); }
+html.tt-guide-mode .tt-trace-beam-fill, html.tt-changelog-mode .tt-trace-beam-fill { background: linear-gradient(to bottom, rgba(8,9,12,0), rgba(8,9,12,.88)); box-shadow: 0 0 8px rgba(8,9,12,.2); }
+html.tt-guide-mode .tt-trace-beam-fill::after, html.tt-changelog-mode .tt-trace-beam-fill::after { background: #08090c; box-shadow: 0 0 0 3px rgba(8,9,12,.13); }
+
+/* ── 1. 使用指南：暖纸操作手册 ── */
+html.tt-guide-mode .vp-doc._guide { position: relative; color: #08090c; font-size: 15.5px; line-height: 1.86; padding-top: 0; }
+html.tt-guide-mode .vp-doc._guide::before { content: ""; position: absolute; left: -25px; top: 0; bottom: 0; width: 1px; background: rgba(8,9,12,.25); box-shadow: 4px 0 0 rgba(8,9,12,.08); pointer-events: none; }
+html.tt-guide-mode .vp-doc._guide ::selection { background: #08090c; color: #eae7dd; }
+html.tt-guide-mode .vp-doc._guide :focus-visible { outline-color: #08090c; }
+html.tt-guide-mode .vp-doc._guide h1 { position: relative; margin: 0 0 26px; padding: 0 0 20px; border-bottom: 3px solid #08090c; color: #08090c; font-family: var(--tt-font-display); font-size: clamp(62px, 7.2vw, 106px) !important; font-weight: 400 !important; line-height: .95; letter-spacing: -.02em; }
+html.tt-guide-mode .vp-doc._guide h1::before { content: "OPERATING MANUAL / TT—03"; display: block; margin-bottom: 18px; color: rgba(8,9,12,.55); font-family: var(--tt-font-mono); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .18em; }
+html.tt-guide-mode .vp-doc._guide h1::after { content: "VOL. 01 / 使用指南"; position: absolute; right: 2px; bottom: 23px; color: rgba(8,9,12,.52); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1.4; letter-spacing: .12em; }
+html.tt-guide-mode .vp-doc._guide > div > p { max-width: 790px; margin: 13px 0; color: rgba(8,9,12,.82); line-height: 1.86; }
+html.tt-guide-mode .vp-doc._guide strong { color: #08090c; font-weight: 600; }
+html.tt-guide-mode .vp-doc._guide a { color: #08090c; text-decoration: underline; text-underline-offset: 4px; }
+html.tt-guide-mode .vp-doc._guide :not(pre) > code { padding: 1px 5px; border: 1px solid rgba(8,9,12,.16); border-radius: 0; background: rgba(8,9,12,.075); color: #08090c; font-family: var(--tt-font-mono); font-size: .89em; font-weight: 500; }
+html.tt-guide-mode .vp-doc._guide h2:not(.tt-faq-q) { counter-increment: none; position: relative; display: flex; align-items: center; gap: 12px; margin: 52px 0 19px !important; padding: 22px 0 0 !important; border: 0 !important; border-top: 2px solid #08090c !important; border-radius: 0; color: #08090c !important; font-family: var(--tt-font-display); font-size: clamp(30px, 2.9vw, 41px) !important; font-weight: 400 !important; line-height: 1.1; letter-spacing: -.015em; }
+html.tt-guide-mode .vp-doc._guide h2::before { content: "§"; display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; background: #08090c; color: #eae7dd; font-family: var(--tt-font-display); font-size: 24px; font-weight: 400; line-height: 1; letter-spacing: 0; }
+html.tt-guide-mode .vp-doc._guide h2.tt-rv.tt-in { opacity: 1; transform: none; }
+html.tt-guide-mode .vp-doc._guide h3 { margin: 30px 0 10px !important; padding: 0 0 6px; border-bottom: 1px solid rgba(8,9,12,.25); color: #08090c !important; font-family: var(--tt-font-display); font-size: 25px !important; font-weight: 400 !important; line-height: 1.2; }
+html.tt-guide-mode .vp-doc._guide ol { counter-reset: guide-step; list-style: none !important; margin: 18px 0 20px !important; padding: 0 !important; }
+html.tt-guide-mode .vp-doc._guide ol > li { counter-increment: guide-step; position: relative; margin: 0 !important; padding: 10px 0 10px 48px !important; border-bottom: 1px dashed rgba(8,9,12,.22); color: rgba(8,9,12,.86); font-size: 15px; line-height: 1.75; }
+html.tt-guide-mode .vp-doc._guide ol > li::before { content: counter(guide-step, decimal-leading-zero); position: absolute; left: 0; top: 10px; display: grid; place-items: center; width: 31px; height: 27px; background: #08090c; color: #eae7dd; font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1; }
+html.tt-guide-mode .vp-doc._guide ul { padding-left: 0; list-style: none !important; }
+html.tt-guide-mode .vp-doc._guide ul > li { position: relative; margin: 0 !important; padding: 5px 0 5px 20px !important; color: rgba(8,9,12,.84); }
+html.tt-guide-mode .vp-doc._guide ul > li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 6px; height: 6px; background: #08090c; }
+html.tt-guide-mode .vp-doc._guide .custom-block { margin: 22px 0 !important; padding: 15px 18px 15px 20px !important; border: 1px solid rgba(8,9,12,.35) !important; border-left: 4px solid #08090c !important; border-radius: 0 !important; background: rgba(255,255,255,.4) !important; color: #08090c !important; box-shadow: 5px 5px 0 rgba(8,9,12,.11); }
+html.tt-guide-mode .vp-doc._guide .custom-block .custom-block-title { margin-bottom: 5px; color: #08090c !important; font-family: var(--tt-font-mono); font-size: 9.5px !important; font-weight: 600 !important; line-height: 1.5; letter-spacing: .08em; }
+html.tt-guide-mode .vp-doc._guide .custom-block p { margin: 4px 0 !important; color: rgba(8,9,12,.82) !important; font-size: 13px !important; line-height: 1.78 !important; }
+html.tt-guide-mode .vp-doc._guide table { width: 100%; display: table; margin: 18px 0 22px; border-collapse: collapse; border: 1px solid #08090c; background: rgba(255,255,255,.28); }
+html.tt-guide-mode .vp-doc._guide th { padding: 9px 12px; background: #08090c !important; color: #eae7dd !important; border: 1px solid #08090c !important; font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1.5; letter-spacing: .08em; text-align: left; }
+html.tt-guide-mode .vp-doc._guide td { padding: 8px 12px; border: 1px solid rgba(8,9,12,.24) !important; color: rgba(8,9,12,.82); font-size: 13px; line-height: 1.7; vertical-align: top; }
+html.tt-guide-mode .vp-doc._guide tr:nth-child(2n) td { background: rgba(8,9,12,.035); }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] { margin: 14px 0 22px; border: 1px solid #08090c; border-radius: 0 !important; background: #08090c !important; box-shadow: 6px 6px 0 rgba(8,9,12,.14); }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] pre { margin: 0; padding: 15px 0; background: transparent !important; font-family: var(--tt-font-mono); font-size: 12px; line-height: 1.75; }
+html.tt-guide-mode .vp-doc._guide div[class*='language-'] code { padding: 0 !important; border: 0 !important; background: transparent !important; color: inherit; font-size: inherit; }
+html.tt-guide-mode .vp-doc._guide + * .VPDocAsideOutline .outline-title, html.tt-guide-mode .VPDocAsideOutline .outline-title { color: rgba(8,9,12,.55); font-family: var(--tt-font-mono); font-size: 9px; letter-spacing: .08em; }
+html.tt-guide-mode .VPDocAsideOutline .outline-link { color: rgba(8,9,12,.55) !important; font-size: 12px; line-height: 1.5; }
+html.tt-guide-mode .VPDocAsideOutline .outline-link:hover, html.tt-guide-mode .VPDocAsideOutline .outline-link.tt-on { color: #08090c !important; }
+html.tt-guide-mode .VPDocAsideOutline .outline-link.active:not(.tt-on) { color: rgba(8,9,12,.55) !important; }
+
+/* ── 2. 常见问题：深色工作台上的暖纸索引卡 ── */
+html.tt-faq-mode .VPDoc { padding-top: 32px !important; }
+html.tt-faq-mode .VPDoc .container { display: block !important; max-width: 1240px !important; padding: 0 !important; }
+html.tt-faq-mode .VPDoc .aside { display: none !important; }
+html.tt-faq-mode .VPDoc .content { max-width: none !important; padding: 0 0 64px !important; margin: 0 !important; }
+html.tt-faq-mode .VPDoc .content-container { max-width: none !important; }
+html.tt-faq-mode .vp-doc._faq { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; align-items: start; padding: 0 !important; color: #08090c; counter-reset: faq-card; }
+html.tt-faq-mode .vp-doc._faq > h1 { grid-column: 1 / -1; position: relative; margin: 0 0 8px; padding: 0 0 22px; border-bottom: 1px solid rgba(234,231,221,.24); color: #f3f1e9; font-family: var(--tt-font-display); font-weight: 400; font-size: clamp(58px, 6.6vw, 96px) !important; line-height: .98; letter-spacing: -.02em; }
+html.tt-faq-mode .vp-doc._faq > h1::before { content: "SUPPORT INDEX / TT—03"; display: block; margin-bottom: 17px; color: rgba(234,231,221,.52); font-family: var(--tt-font-mono); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .18em; }
+html.tt-faq-mode .vp-doc._faq > h1::after { content: "FIELD QUESTIONS / 常见问题索引"; position: absolute; right: 2px; bottom: 26px; color: rgba(234,231,221,.38); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 500; line-height: 1.4; letter-spacing: .1em; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card { position: relative; min-width: 0; margin: 0; background-color: #eae7dd; background-image: linear-gradient(rgba(8,9,12,.045) 1px, transparent 1px); background-size: 100% 28px; color: #08090c; border: 1px solid #08090c; box-shadow: 6px 6px 0 rgba(234,231,221,.13); }
+html.tt-faq-mode .vp-doc._faq .tt-faq-card::before { counter-increment: faq-card; content: "Q." counter(faq-card, decimal-leading-zero); position: absolute; left: 20px; top: 20px; color: rgba(8,9,12,.46); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1.5; letter-spacing: .08em; pointer-events: none; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q { position: relative; margin: 0 !important; padding: 16px 48px 15px 58px !important; border: 0 !important; border-bottom: 1px solid transparent !important; border-radius: 0 !important; background: transparent !important; color: #08090c !important; font-family: var(--tt-font-display) !important; font-size: 21px !important; font-weight: 400 !important; line-height: 1.35 !important; letter-spacing: 0 !important; cursor: pointer; transition: background-color .2s ease; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q:hover { color: #08090c !important; background: rgba(8,9,12,.035) !important; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q.is-open { border-bottom-color: rgba(8,9,12,.22) !important; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q:focus-visible { outline: 2px solid #08090c; outline-offset: -3px; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q::before { content: "+"; position: absolute; right: 16px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #08090c; color: #08090c; background: transparent; font-family: var(--tt-font-mono); font-size: 15px; font-weight: 500; line-height: 1; transform: translateY(-50%); transition: background-color .2s ease, color .2s ease; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q.is-open::before { content: "−"; background: #08090c; color: #eae7dd; transform: translateY(-50%); }
+html.tt-faq-mode .vp-doc._faq .tt-faq-panel { grid-template-rows: 0fr; opacity: 0; }
+html.tt-faq-mode .vp-doc._faq h2.tt-faq-q.is-open + .tt-faq-panel { grid-template-rows: 1fr; opacity: 1; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner { padding: 0 20px; overflow: hidden; color: #08090c; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner > :first-child { margin-top: 13px; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner > :last-child { margin-bottom: 19px; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner p, html.tt-faq-mode .vp-doc._faq .tt-faq-inner li { color: rgba(8,9,12,.83); font-size: 13.5px; line-height: 1.82; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner p { margin: 8px 0; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner strong { color: #08090c; font-weight: 600; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner a { color: #08090c; text-decoration: underline; text-underline-offset: 3px; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner :not(pre) > code { padding: 1px 4px; border: 1px solid rgba(8,9,12,.16); border-radius: 0; background: rgba(8,9,12,.07); color: #08090c; font-family: var(--tt-font-mono); font-size: .88em; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner ul, html.tt-faq-mode .vp-doc._faq .tt-faq-inner ol { margin: 8px 0; padding-left: 19px; }
+html.tt-faq-mode .vp-doc._faq .tt-faq-inner li { margin: 4px 0; }
+@media (max-width: 860px) {
+  html.tt-faq-mode .VPDoc { padding: 18px 16px 0 !important; }
+  html.tt-faq-mode .vp-doc._faq { grid-template-columns: 1fr; gap: 15px; }
+  html.tt-faq-mode .vp-doc._faq > h1 { font-size: 54px !important; }
+  html.tt-faq-mode .vp-doc._faq > h1::after { display: none; }
+  html.tt-faq-mode .vp-doc._faq h2.tt-faq-q { padding-left: 54px !important; font-size: 20px !important; }
+  html.tt-faq-mode .vp-doc._faq .tt-faq-card::before { left: 18px; }
+}
+
+/* ── 3. 更新日志：版本校准公报 ── */
+html.tt-changelog-mode .VPDoc { padding: 30px 24px 0 !important; }
+html.tt-changelog-mode .VPDoc .container { display: block !important; max-width: 1080px !important; padding: 0 !important; }
+html.tt-changelog-mode .VPDoc .aside { display: none !important; }
+html.tt-changelog-mode .VPDoc .content { max-width: none !important; padding: 0 0 64px !important; margin: 0 !important; }
+html.tt-changelog-mode .VPDoc .content-container { max-width: none !important; }
+html.tt-changelog-mode .vp-doc._changelog { color: #08090c; font-size: 15.5px; line-height: 1.84; padding: 0 !important; }
+html.tt-changelog-mode .vp-doc._changelog ::selection { background: #08090c; color: #eae7dd; }
+html.tt-changelog-mode .vp-doc._changelog :focus-visible { outline-color: #08090c; }
+html.tt-changelog-mode .vp-doc._changelog h1 { position: relative; margin: 0; padding: 0 0 21px; border-bottom: 3px solid #08090c; color: #08090c; font-family: var(--tt-font-display); font-weight: 400 !important; font-size: clamp(60px, 6.8vw, 100px) !important; line-height: .95; letter-spacing: -.02em; }
+html.tt-changelog-mode .vp-doc._changelog h1::before { content: "CALIBRATION RECORD / TT—03"; display: block; margin-bottom: 17px; color: rgba(8,9,12,.56); font-family: var(--tt-font-mono); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .18em; }
+html.tt-changelog-mode .vp-doc._changelog h1::after { content: "REVISION LEDGER / 校准公报"; position: absolute; right: 2px; bottom: 24px; color: rgba(8,9,12,.5); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1.4; letter-spacing: .12em; }
+html.tt-changelog-mode .vp-doc._changelog h2 { position: relative; display: block; margin: 32px 0 0 !important; padding: 19px 28px 20px !important; border: 0 !important; border-radius: 0 !important; background: #08090c !important; color: #f3f1e9 !important; font-family: var(--tt-font-mono) !important; font-size: clamp(34px, 4vw, 54px) !important; font-weight: 600 !important; line-height: 1 !important; letter-spacing: -.045em !important; box-shadow: 7px 7px 0 rgba(8,9,12,.14); }
+html.tt-changelog-mode .vp-doc._changelog h2::before { content: "VERSION / RELEASE LEDGER"; display: block; margin-bottom: 8px; color: rgba(234,231,221,.52); font-family: var(--tt-font-mono); font-size: 8.5px; font-weight: 600; line-height: 1.4; letter-spacing: .16em; }
+html.tt-changelog-mode .vp-doc._changelog h2::after { content: "VERIFIED"; position: absolute; right: 24px; top: 50%; transform: translateY(-50%) rotate(-7deg); padding: 5px 9px; border: 2px solid rgba(234,231,221,.48); color: rgba(234,231,221,.7); font-family: var(--tt-font-mono); font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .15em; pointer-events: none; }
+html.tt-changelog-mode .vp-doc._changelog h3 { display: inline-block; margin: 26px 0 8px !important; padding: 4px 8px; background: #08090c; color: #eae7dd !important; font-family: var(--tt-font-mono) !important; font-size: 9px !important; font-weight: 600 !important; line-height: 1.5 !important; letter-spacing: .1em !important; }
+html.tt-changelog-mode .vp-doc._changelog p { color: rgba(8,9,12,.82); line-height: 1.84; }
+html.tt-changelog-mode .vp-doc._changelog strong { color: #08090c; font-weight: 600; }
+html.tt-changelog-mode .vp-doc._changelog a { color: #08090c; text-decoration: underline; text-underline-offset: 4px; }
+html.tt-changelog-mode .vp-doc._changelog :not(pre) > code { padding: 1px 5px; border: 1px solid rgba(8,9,12,.16); border-radius: 0; background: rgba(8,9,12,.075); color: #08090c; font-family: var(--tt-font-mono); font-size: .89em; font-weight: 500; }
+html.tt-changelog-mode .vp-doc._changelog ul { padding-left: 0; list-style: none !important; }
+html.tt-changelog-mode .vp-doc._changelog ul > li { position: relative; margin: 4px 0 !important; padding-left: 20px; color: rgba(8,9,12,.82); }
+html.tt-changelog-mode .vp-doc._changelog ul > li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 6px; height: 6px; background: #08090c; }
+html.tt-changelog-mode .vp-doc._changelog table { display: table; width: 100%; margin: 18px 0 24px; border-collapse: collapse; border: 1px solid #08090c; background: rgba(255,255,255,.28); }
+html.tt-changelog-mode .vp-doc._changelog th { padding: 9px 12px; background: #08090c !important; color: #eae7dd !important; border: 1px solid #08090c !important; font-family: var(--tt-font-mono); font-size: 9px; font-weight: 600; line-height: 1.5; letter-spacing: .08em; text-align: left; }
+html.tt-changelog-mode .vp-doc._changelog td { padding: 8px 12px; border: 1px solid rgba(8,9,12,.24) !important; color: rgba(8,9,12,.82); font-size: 13px; line-height: 1.7; vertical-align: top; }
+html.tt-changelog-mode .vp-doc._changelog tr:nth-child(2n) td { background: rgba(8,9,12,.035); }
+html.tt-changelog-mode .vp-doc._changelog hr { margin: 42px 0 0; border: 0; border-top: 1px dashed rgba(8,9,12,.35); }
+html.tt-changelog-mode .vp-doc._changelog blockquote { border-left: 4px solid #08090c; background: rgba(255,255,255,.34); }
+html.tt-changelog-mode .vp-doc._changelog blockquote p { color: #08090c; font-family: var(--tt-font-display); font-size: 19px; line-height: 1.6; }
+@media (max-width: 720px) {
+  html.tt-guide-mode .VPDoc { padding: 20px 16px 0 !important; }
+  html.tt-guide-mode .VPDoc .content { padding-left: 0; padding-right: 0; }
+  html.tt-guide-mode .vp-doc._guide::before { display: none; }
+  html.tt-guide-mode .vp-doc._guide h1 { font-size: 56px !important; }
+  html.tt-guide-mode .vp-doc._guide h1::after { display: none; }
+  html.tt-guide-mode .vp-doc._guide h2:not(.tt-faq-q) { margin-top: 40px !important; font-size: 31px !important; }
+  html.tt-guide-mode .vp-doc._guide h3 { font-size: 23px !important; }
+  html.tt-guide-mode .vp-doc._guide table { display: block; overflow-x: auto; }
+  html.tt-changelog-mode .VPDoc { padding: 20px 16px 0 !important; }
+  html.tt-changelog-mode .vp-doc._changelog h1 { font-size: 55px !important; }
+  html.tt-changelog-mode .vp-doc._changelog h1::after { display: none; }
+  html.tt-changelog-mode .vp-doc._changelog h2 { padding: 16px 19px 17px !important; font-size: 36px !important; }
+  html.tt-changelog-mode .vp-doc._changelog h2::after { right: 15px; font-size: 8px; padding: 4px 6px; }
+  html.tt-changelog-mode .vp-doc._changelog table { display: block; overflow-x: auto; }
+}
+html.tt-guide-mode .vp-doc._guide h2.tt-rv, html.tt-guide-mode .vp-doc._guide h2.tt-rv.tt-in { opacity: 1 !important; transform: none !important; }
+
+/* 校正 VitePress 正文外层：指南铺宽到可读行宽；FAQ 网格放到实际承载卡片的容器上 */
+html.tt-guide-mode .VPDoc .content-container { max-width: none !important; }
+html.tt-faq-mode .vp-doc._faq { display: block !important; }
+html.tt-faq-mode .vp-doc._faq > div { display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; align-items: start; }
+html.tt-faq-mode .vp-doc._faq > div > h1 { grid-column: 1 / -1; position: relative; margin: 0 0 8px; padding: 0 0 22px; border-bottom: 1px solid rgba(234,231,221,.24); color: #f3f1e9 !important; font-family: var(--tt-font-display); font-weight: 400; font-size: clamp(58px, 6.6vw, 96px) !important; line-height: .98; letter-spacing: -.02em; }
+html.tt-faq-mode .vp-doc._faq > div > h1::before { content: "SUPPORT INDEX / TT—03"; display: block; margin-bottom: 17px; color: rgba(234,231,221,.52); font-family: var(--tt-font-mono); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .18em; }
+html.tt-faq-mode .vp-doc._faq > div > h1::after { content: "FIELD QUESTIONS / 常见问题索引"; position: absolute; right: 2px; bottom: 26px; color: rgba(234,231,221,.38); font-family: var(--tt-font-mono); font-size: 9px; font-weight: 500; line-height: 1.4; letter-spacing: .1em; }
+@media (max-width: 860px) {
+  html.tt-faq-mode .vp-doc._faq > div { grid-template-columns: 1fr; gap: 15px; }
+  html.tt-faq-mode .vp-doc._faq > div > h1 { font-size: 54px !important; }
+  html.tt-faq-mode .vp-doc._faq > div > h1::after { display: none; }
+}
+
+
+
 
 
 

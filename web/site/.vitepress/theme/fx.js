@@ -54,9 +54,9 @@ function sparkOnPaper(target) {
   if (!target || !target.closest) return false
   const darkHost = '.tt-shot,.tt-card-icon,.tt-download-card,.tt-deck-footer,.tt-kicker,.tt-show-tab.is-active,.tt-dl-btn,.VPNavBar,.VPFooter,.tt-src-ledger,.tt-src-license,.tt-src-fact,.tt-src-codecap,.tt-map-ui,.tt-src-codecap + div[class*="language-"],.vp-doc._source h1,.tt-src-browser,.tt-veil'
   if (target.closest(darkHost)) return false
-  if (target.closest('.tt-deck-rail,.tt-backtop')) return document.documentElement.classList.contains('tt-source-mode') || !!document.querySelector('.tt-panel.is-active.tt-paper')
+  if (target.closest('.tt-deck-rail,.tt-backtop')) return /tt-(source|guide|changelog)-mode/.test(document.documentElement.className) || !!document.querySelector('.tt-panel.is-active.tt-paper')
   if (target.closest('.tt-paper')) return true
-  return document.documentElement.classList.contains('tt-source-mode')
+  return /tt-(source|guide|changelog)-mode/.test(document.documentElement.className)
 }
 function onSparkClick(e) {
   if (e.button !== 0 || isReduced()) return
@@ -193,7 +193,7 @@ function drawDotGrid(now) {
   if (!dotCtx || !dotActive) return
   dotCtx.clearRect(0, 0, dotW, dotH)
   const sp = DOT_GAP
-  const dotRgb = document.documentElement.classList.contains('tt-source-mode') ? '8,9,12' : '255,255,255'
+  const dotRgb = /tt-(source|guide|changelog)-mode/.test(document.documentElement.className) ? '8,9,12' : '255,255,255'
   const cols = Math.ceil(dotW / sp) + 1
   const rows = Math.ceil(dotH / sp) + 1
   for (let iy = 0; iy < rows; iy++) {
@@ -492,6 +492,11 @@ function setupFaq(doc) {
       n = next
     }
     h.parentNode.insertBefore(panel, h.nextSibling)
+    const card = document.createElement('div')
+    card.className = 'tt-faq-card'
+    h.parentNode.insertBefore(card, h)
+    card.appendChild(h)
+    card.appendChild(panel)
     const toggle = function () {
       const open = !h.classList.contains('is-open')
       h.classList.toggle('is-open', open)

@@ -81,11 +81,18 @@ export default {
       return p === '/' || p === '/index' || p === '/time-tracker' || p === '/time-tracker/index'
     }
     function syncSourceMode() {
-      // Pages 在子路径部署时会把页面类名生成为 _time-tracker_source；统一补一个 _source 别名供样式命中。
+      // Pages 在子路径部署时会把页面类名生成为 _time-tracker_source 等；统一补齐短别名，供四种文档形态命中。
       const doc = document.querySelector('.vp-doc')
-      const isSource = !!doc && (doc.classList.contains('_source') || Array.prototype.some.call(doc.classList, (c) => c.length > 7 && c.slice(-7) === '_source'))
-      if (doc && isSource && !doc.classList.contains('_source')) doc.classList.add('_source')
-      document.documentElement.classList.toggle('tt-source-mode', isSource)
+      const names = ['source', 'guide', 'faq', 'changelog']
+      let kind = ''
+      if (doc) {
+        for (const name of names) {
+          const sig = '_' + name
+          const hit = doc.classList.contains(sig) || Array.prototype.some.call(doc.classList, (c) => c.length > sig.length && c.slice(-sig.length) === sig)
+          if (hit) { kind = name; if (!doc.classList.contains(sig)) doc.classList.add(sig) }
+        }
+      }
+      for (const name of names) document.documentElement.classList.toggle('tt-' + name + '-mode', kind === name)
     }
 
     // 页面切换过渡：不再让 .VPContent 变透明再淡入（那会先黑一下再亮，视觉上就是闪烁）。
