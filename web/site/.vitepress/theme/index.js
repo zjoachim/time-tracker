@@ -29,31 +29,48 @@ export default {
       return state.loading
     }
 
+    // 首页：点云只属于首屏。向下滚动时渐隐，不滑到第二屏文字/卡片上方；回到顶部再渐显。
+    // 文档页：保留右下角小钟停靠（dock）。
+    function syncHeroFade() {
+      const c = document.getElementById('hero-clock-canvas')
+      if (!c) return
+      if (!isHome() || window.matchMedia('(max-width: 768px)').matches) { c.style.opacity = ''; return }
+      const range = Math.max(1, window.innerHeight * 0.3)
+      const k = Math.min(1, Math.max(0, (window.scrollY || 0) / range))
+      c.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
+    }
+
     function syncHero() {
       if (isHome()) {
-        if (window.matchMedia('(max-width: 768px)').matches) return
+        if (window.matchMedia('(max-width: 768px)').matches) { syncHeroFade(); return }
         ensureHero().then((h) => {
           if (!h) return
-          if (isHome()) { if (window.scrollY > window.innerHeight * 0.58) h.dock(); else h.show() }
+          if (isHome()) { if (h.mode !== 'home') h.show(); syncHeroFade() }
           else h.dock()
         })
-      } else if (state.mod) {
+      } else {
+        const c = document.getElementById('hero-clock-canvas')
+        if (c) c.style.opacity = ''
         // 从首页切到文档页：点云不销毁、不隐藏，滑到右下角空白处继续转；没加载过就不加载
-        state.mod.dock()
+        if (state.mod) state.mod.dock()
       }
     }
 
-    // 首页滚过首屏：点云从左侧大图滑到右下角继续转；滚回顶部再展开
+    // 首页滚动：点云保持原位并随滚动渐隐（不再 dock 到右下角，避免盖住第二屏内容）
     let homeScrollRaf = 0
     window.addEventListener('scroll', () => {
       if (homeScrollRaf) return
       homeScrollRaf = requestAnimationFrame(() => {
         homeScrollRaf = 0
-        if (!isHome() || !state.mod) return
-        const wantDock = window.scrollY > window.innerHeight * 0.58
-        if (wantDock) { if (state.mod.mode !== 'docked') state.mod.dock() }
-        else { if (state.mod.mode !== 'home') state.mod.show() }
+        if (!isHome()) return
+        if (state.mod && state.mod.mode !== 'home') state.mod.show()
+        syncHeroFade()
       })
+    }, { passive: true })
+    window.addEventListener('resize', () => {
+      if (!isHome()) return
+      syncHeroFade()
+      if (!window.matchMedia('(max-width: 768px)').matches && (!state.mod || state.mod.mode !== 'home')) syncHero()
     }, { passive: true })
 
     function pathOnly(v) { return String(v || '').split('#')[0].split('?')[0] }

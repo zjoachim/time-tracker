@@ -99,7 +99,7 @@ hero:
       <h2 class="tt-h2 tt-rv-auto">一块屏幕，看清电脑把时间花在哪</h2>
       <p class="tt-lead tt-rv-auto">9 个页面、事件驱动采集、SQLite 本地存储。不联网、不登录、不上传，数据只写进你的硬盘。</p>
       <div class="tt-bento">
-        <article class="tt-card tt-card-wide tt-rv-auto">
+        <article class="tt-card tt-rv-auto">
           <div class="tt-card-head">
             <span class="tt-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M8 4.5v15"/></svg></span>
             <h3>9 个页面，一屏总览</h3>

@@ -119,7 +119,6 @@ function onPointerFeatures(e) {
     mb.style.translate = clamp(dx * 0.14, -5, 5).toFixed(1) + 'px ' + clamp(dy * 0.28, -4.5, 4.5).toFixed(1) + 'px'
   }
 
-  if (curRoot) updateCursor(e)
   onDotMove(e)
 }
 function onPointerOut(e) {
@@ -497,7 +496,8 @@ function setupHomeFx() {
           homeIO.unobserve(en.target)
         }
       }
-    }, { threshold: 0.05, rootMargin: '0px 0px -6% 0px' })
+    // 顶部留超大扩展区：从页面顶部/锚点直接跳到下方时，越过视口的内容仍会触发浮现，不会永久停在 opacity:0
+    }, { threshold: 0.05, rootMargin: '100000px 0px -6% 0px' })
     const vh = window.innerHeight
     els.forEach(function (el) {
       if (el.classList.contains('tt-in')) return
@@ -546,41 +546,24 @@ function stopHomeFx() {
   if (countIO) { countIO.disconnect(); countIO = null }
 }
 
-// ───────────────────────── 10. Custom cursor ─────────────────────────
-let curRoot = null, curPos = { x: 0, y: 0 }, curTarget = { x: 0, y: 0 }, curRaf = 0, curActive = false
-function setupCursor() {
+// ───────────────────────── 首屏下滑引导 ─────────────────────────
+// 访客不知道下面还有内容：在首屏按钮下方放一个带滚动动画的提示，点击平滑滚到功能区。
+function ensureScrollCue() {
   if (typeof document === 'undefined') return
-  if (!finePointer() || isReduced()) return
-  curRoot = document.createElement('div')
-  curRoot.className = 'tt-cursor'
-  curRoot.setAttribute('aria-hidden', 'true')
-  curRoot.innerHTML = '<div class="tt-cursor-ring"></div><div class="tt-cursor-dot"></div>'
-  document.body.appendChild(curRoot)
-  window.addEventListener('pointermove', function (e) {
-    const active = e.pointerType !== 'touch'
-    curRoot.classList.toggle('is-on', active)
-    if (!active) return
-    const t = e.target && e.target.closest ? e.target.closest('a, button, .tt-card, .tt-shot, .tt-dl-btn, summary, input, textarea, select') : null
-    curRoot.classList.toggle('is-hover', !!t)
-  }, { passive: true })
-  document.documentElement.addEventListener('pointerleave', function () { curRoot.classList.remove('is-on') }, { passive: true })
-  document.documentElement.addEventListener('pointerenter', function () { curRoot.classList.add('is-on') }, { passive: true })
-}
-function updateCursor(e) {
-  if (!curRoot) return
-  curTarget.x = e.clientX; curTarget.y = e.clientY
-  if (!curActive) {
-    curActive = true
-    curPos.x = e.clientX; curPos.y = e.clientY
-    curRoot.style.transform = 'translate3d(' + curPos.x + 'px,' + curPos.y + 'px,0)'
-    curRaf = requestAnimationFrame(loopCursor)
-  }
-}
-function loopCursor() {
-  curPos.x += (curTarget.x - curPos.x) * 0.22
-  curPos.y += (curTarget.y - curPos.y) * 0.22
-  if (curRoot) curRoot.style.transform = 'translate3d(' + curPos.x.toFixed(1) + 'px,' + curPos.y.toFixed(1) + 'px,0)'
-  curRaf = requestAnimationFrame(loopCursor)
+  const main = document.querySelector('.VPHome .VPHero .main')
+  if (!main || main.querySelector('.tt-scroll-cue')) return
+  const a = document.createElement('a')
+  a.className = 'tt-scroll-cue'
+  a.href = '#features'
+  a.setAttribute('aria-label', '向下滚动，查看功能与实机截图')
+  a.innerHTML = '<span class="tt-scroll-cue-icon" aria-hidden="true"></span><span class="tt-scroll-cue-copy"><b>向下滚动</b><em>看看 9 个页面与实机截图</em></span><svg class="tt-scroll-cue-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0 5.5-5.5M12 19l-5.5-5.5"/></svg>'
+  a.addEventListener('click', function (e) {
+    const target = document.getElementById('features')
+    if (!target) return
+    e.preventDefault()
+    target.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
+  })
+  main.appendChild(a)
 }
 
 // ───────────────────────── 11. 路由切换幕布 ─────────────────────────
@@ -757,7 +740,11 @@ function syncHomeVisuals() {
 function updateMobileHeroFade() {
   const c = document.getElementById('tt-mobile-hero')
   if (!c) return
-  c.classList.toggle('is-faded', window.scrollY > window.innerHeight * 0.34)
+  // 与桌面同一思路：一滚动就随位移渐隐（前 20% 视口高度内淡完），避免移动端标题上移时压住点阵钟
+  const range = Math.max(1, window.innerHeight * 0.2)
+  const k = Math.min(1, Math.max(0, (window.scrollY || 0) / range))
+  c.classList.toggle('is-faded', k >= 1)
+  c.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
 }
 
 // ───────────────────────── 15. 滚动 / 缩放 ─────────────────────────
@@ -815,7 +802,6 @@ function initFx() {
   window.addEventListener('scroll', onScrollTick, { passive: true })
   window.addEventListener('resize', onResizeFx, { passive: true })
   setupSpark()
-  setupCursor()
   ensureVeil()
   ensureProgress()
   ensureBackTop()
@@ -877,6 +863,7 @@ export function refreshFx(isHomeArg) {
     revealDoc = null
     syncHomeVisuals()
     scheduleHomeFx()
+    ensureScrollCue()
   } else {
     stopHeroSparkles(); stopMobileHero()
     stopHomeFx()
