@@ -138,13 +138,16 @@ export default {
     // 点云首帧不能等 load + 空闲回调：主题入口一执行就先下载 three（与 Vue hydration 并行）。
     // 模块就绪即挂载并首绘，不等文末的 startHome；只有首页走这里，文档页仍不下载点云资源。
     initFxOnce()
-    if (isHomePath() || isHome()) {
-      ensureHero().then((h) => {
-        if (!h || !isHome()) return
+    ensureHero().then((h) => {
+      if (!h) return
+      if (isHome()) {
         if (h.mode !== 'home') h.show()
         syncHeroFade()
-      })
-    }
+      } else {
+        // 文档页也保留右下角点云：从首页进入时继续停靠，直接打开文档时加载后立即停靠。
+        h.dock()
+      }
+    })
     if (document.readyState === 'complete') {
       requestAnimationFrame(() => requestAnimationFrame(startHome))
     } else {

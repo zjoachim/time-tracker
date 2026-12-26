@@ -2099,6 +2099,19 @@ html.tt-faq-mode .vp-doc._faq .tt-faq-card h2.tt-faq-q.is-open::before { content
 html.tt-faq-mode #hero-clock-canvas { opacity: 0 !important; pointer-events: none !important; }
 html.tt-faq-mode .tt-backtop { display: none !important; }
 
+/* 文档停靠点云：恢复所有文档页的右下角点云；暖纸页反相为墨色，深色 FAQ 保留白点。VitePress 的目录底部渐隐幕布在纸面上隐藏。 */
+html.tt-source-mode #hero-clock-canvas,
+html.tt-guide-mode #hero-clock-canvas,
+html.tt-changelog-mode #hero-clock-canvas,
+html.tt-faq-mode #hero-clock-canvas { opacity: 1 !important; pointer-events: none !important; }
+html.tt-source-mode #hero-clock-canvas,
+html.tt-guide-mode #hero-clock-canvas,
+html.tt-changelog-mode #hero-clock-canvas { filter: invert(1); }
+html.tt-guide-mode .aside-curtain,
+html.tt-changelog-mode .aside-curtain,
+html.tt-source-mode .aside-curtain,
+html.tt-faq-mode .aside-curtain { display: none !important; }
+
 
 
 

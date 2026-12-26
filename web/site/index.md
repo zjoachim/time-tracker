@@ -158,7 +158,7 @@ hero:
         <div class="tt-show-intro">
           <p class="tt-kicker">SCREENS</p>
           <h2 class="tt-h2 tt-rv-auto">Rust 原生，自绘九页</h2>
-          <p class="tt-lead tt-rv-auto">九个页面共用一套设计令牌，自绘于 Win32 GDI 画布；顶栏还可切到全屏翻页时钟。3D 展台自动巡展，也可以点左侧页面名、拖拽或按方向键切换。截图均为 v4 示例数据实机渲染。</p>
+          <p class="tt-lead tt-rv-auto">九个页面共用一套设计令牌，自绘于 Win32 GDI 画布；顶栏还可切到全屏翻页时钟。3D 展台自动巡展，也可以点左侧页面名、拖拽或按方向键切换。截图为筛选后的历史数据，以暗色中性主题实机渲染。</p>
         </div>
         <div class="tt-show-meta" aria-hidden="true"><span class="tt-show-count"><b id="tt-show-current">01</b><i>/ 09</i></span><span class="tt-show-name" id="tt-show-name">概览</span></div>
       </div>
