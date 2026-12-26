@@ -974,6 +974,7 @@ export function refreshFx(isHomeArg) {
     if (document.documentElement.classList.contains('tt-source-mode')) {
       import('./source-browser.js').then(function (mod) { document.querySelectorAll('.tt-src-browser').forEach(function (el) { mod.mountSourceBrowser(el) }) }).catch(function (e) { console.warn('[source] browser load failed', e) })
     }
+    import('./motion-lab.js').then(function (m) { m.initMotionLab() }).catch(function () {})
     initDocsNow()
     requestAnimationFrame(initDocsNow)
     setTimeout(initDocsNow, 120)
