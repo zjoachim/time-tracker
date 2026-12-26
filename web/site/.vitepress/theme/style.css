@@ -853,4 +853,324 @@ html.tt-deck-on .tt-panel .tt-wrap { --tt-ty: 0px; --tt-sc: 1; --tt-rx: 0deg; --
   html.tt-deck-on .tt-panel .tt-wrap { transform: none; opacity: 1; }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   第六批：美术风格 · 机械计时仪器（CHRONOGRAPH）
+   原则：现有动效全部保留；只在其上叠加刻度、分划、硬边、黑白铭牌与仪表排版。
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --tt-paper: #f3f3ee;
+  --tt-ink: #05060a;
+  --tt-rule: rgba(255,255,255,.2);
+  --tt-rule-strong: rgba(255,255,255,.46);
+}
+
+/* 工程坐标纸底：细格 32px、粗格 160px，给全站一个统一的制图底板 */
+body {
+  background-color: #06070a;
+  background-image:
+    radial-gradient(90% 70% at 30% 8%, rgba(255,255,255,.05), transparent 62%),
+    linear-gradient(rgba(255,255,255,.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.036) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+/* 顶栏：仪表铭牌 + 硬边分隔 */
+.VPNavBar {
+  border-bottom: 1px solid rgba(255,255,255,.24) !important;
+  background: rgba(6,7,10,.86) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.05);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.VPNavBar .divider { background-color: rgba(255,255,255,.22) !important; }
+.VPNavBarTitle .title { font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.VPNavBarTitle .title::before {
+  content: "TT—03";
+  display: inline-block;
+  margin-right: 10px;
+  padding: 3px 6px 2px;
+  background: var(--tt-paper);
+  color: var(--tt-ink);
+  -webkit-text-fill-color: var(--tt-ink);
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  vertical-align: 2px;
+}
+.VPNavBarMenuLink, .VPNavBarMenuGroup .button { font-size: 13px; font-weight: 500; letter-spacing: .06em; }
+.VPNavBarMenuLink.active { color: var(--vp-c-text-1) !important; }
+
+/* 点云刻度盘：围住粒子钟的刻度、十字分划、慢扫游标与四角读数 */
+.tt-dial-frame { position: fixed; left: 0; top: 0; width: 67vw; height: 100vh; z-index: 1; pointer-events: none; overflow: hidden; color: #fff; opacity: 1; will-change: opacity; }
+.tt-dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tt-dial-sweep {
+  position: absolute; left: 50%; top: 50%;
+  width: min(78%, 780px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 280deg, rgba(255,255,255,.05) 328deg, rgba(255,255,255,.25) 357.5deg, rgba(255,255,255,.04) 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 68.5%, #000 69.5% 70.4%, transparent 71.2%);
+  mask-image: radial-gradient(circle, transparent 0 68.5%, #000 69.5% 70.4%, transparent 71.2%);
+  animation: tt-dial-sweep 11s linear infinite;
+  will-change: transform;
+}
+@keyframes tt-dial-sweep {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.tt-dial-readout { position: absolute; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; line-height: 1.4; letter-spacing: .18em; color: rgba(255,255,255,.5); white-space: nowrap; }
+.tt-dial-tl { left: clamp(24px, 3vw, 56px); top: 88px; color: rgba(255,255,255,.68); }
+.tt-dial-tl::before { content: ""; display: inline-block; width: 20px; height: 1px; background: #fff; vertical-align: middle; margin-right: 10px; }
+.tt-dial-tr { right: clamp(24px, 3vw, 48px); top: 88px; text-align: right; }
+.tt-dial-bl { left: clamp(24px, 3vw, 56px); bottom: 28px; }
+.tt-dial-br { right: clamp(24px, 3vw, 48px); bottom: 28px; text-align: right; }
+
+/* 首页取景框：固定细线 + 四角定位角标 */
+@media (min-width: 769px) {
+  .VPHome::after {
+    content: ""; position: fixed; inset: 12px; z-index: 6; pointer-events: none;
+    border: 1px solid rgba(255,255,255,.1);
+    background:
+      linear-gradient(#fff,#fff) left top/18px 2px no-repeat,
+      linear-gradient(#fff,#fff) left top/2px 18px no-repeat,
+      linear-gradient(#fff,#fff) right top/18px 2px no-repeat,
+      linear-gradient(#fff,#fff) right top/2px 18px no-repeat,
+      linear-gradient(#fff,#fff) left bottom/18px 2px no-repeat,
+      linear-gradient(#fff,#fff) left bottom/2px 18px no-repeat,
+      linear-gradient(#fff,#fff) right bottom/18px 2px no-repeat,
+      linear-gradient(#fff,#fff) right bottom/2px 18px no-repeat;
+    opacity: .55;
+  }
+}
+
+/* 首屏：加仪表眉标、粗体大写字标、硬边按钮；点云、字带、入场动画原样保留 */
+.VPHome .VPHero .main .heading::before {
+  content: "TT—03 // WINDOWS CHRONOGRAPH";
+  display: block;
+  margin-bottom: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px; font-weight: 500; line-height: 1.4; letter-spacing: .22em;
+  color: rgba(255,255,255,.62);
+}
+.VPHome .VPHero .name {
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: -.025em !important;
+  line-height: .94 !important;
+  font-size: clamp(2.3rem, 3.25vw, 3.25rem) !important;
+}
+.VPHome .VPHero .text { font-family: 'Space Grotesk', 'Inter', 'Microsoft YaHei', sans-serif; font-weight: 500; letter-spacing: .015em; color: rgba(255,255,255,.9); }
+.VPHome .VPHero .tagline { color: rgba(255,255,255,.58); letter-spacing: .03em; }
+.VPHome .VPHero .actions .VPButton { border-radius: 1px !important; font-weight: 600; letter-spacing: .02em; }
+.VPHome .VPHero .actions .action:first-child .VPButton {
+  background: #0a0b10 !important;
+  color: #fff !important;
+  border: 1px solid var(--tt-paper) !important;
+  box-shadow: 6px 6px 0 rgba(255,255,255,.2) !important;
+}
+.VPHome .VPHero .actions .action:first-child .VPButton:hover {
+  border-color: #fff !important;
+  box-shadow: 8px 8px 0 rgba(255,255,255,.3) !important;
+}
+.tt-scroll-cue {
+  border-radius: 2px;
+  border-color: rgba(255,255,255,.3);
+  background: rgba(8,9,13,.8);
+  box-shadow: 5px 5px 0 rgba(255,255,255,.07);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tt-scroll-cue-copy b { letter-spacing: .1em; }
+
+/* 各版块：硬边框 + 白底黑字标签 + 带竖标的粗体标题 */
+.tt-section { border-top: 1px solid rgba(255,255,255,.16); }
+.tt-panel .tt-kicker {
+  display: inline-flex; align-items: center;
+  margin-bottom: 18px;
+  padding: 6px 12px 5px;
+  background: var(--tt-paper);
+  color: var(--tt-ink);
+  font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .2em;
+  border-radius: 0;
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+.tt-panel .tt-h2 {
+  padding-left: clamp(14px, 1.5vw, 22px);
+  border-left: 5px solid var(--tt-paper);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.tt-panel .tt-lead {
+  max-width: min(100%, 690px);
+  padding-left: 20px;
+  border-left: 1px solid rgba(255,255,255,.22);
+  color: rgba(255,255,255,.74);
+}
+.tt-download-card .tt-h2 { border-left: 0; padding-left: 0; }
+.tt-download-card .tt-lead { border-left: 0; padding-left: 0; max-width: 680px; color: rgba(255,255,255,.72); }
+
+/* 功能卡：硬边仪表卡、白底反色图标、右上角卡号；3D 倾斜 / 聚光 / 扫光全部保留 */
+.tt-bento { counter-reset: ttcard; gap: 14px; }
+.tt-card {
+  counter-increment: ttcard;
+  border-radius: 3px;
+  border-color: rgba(255,255,255,.2);
+  background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.022) 42%, rgba(255,255,255,.012));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 5px 5px 0 rgba(255,255,255,.05);
+}
+.tt-card-icon {
+  border-radius: 2px;
+  border-color: rgba(255,255,255,.32);
+  background: #0a0b10;
+  color: #fff;
+  box-shadow: 2px 2px 0 rgba(255,255,255,.16);
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.tt-card:hover .tt-card-icon { background: var(--tt-paper); color: var(--tt-ink); border-color: var(--tt-paper); box-shadow: 3px 3px 0 rgba(255,255,255,.28); }
+.tt-bento .tt-card-head::before {
+  content: counter(ttcard, decimal-leading-zero);
+  order: 3; margin-left: auto; padding-left: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  color: rgba(255,255,255,.42);
+}
+.tt-card h3 { font-weight: 700; letter-spacing: -.01em; }
+.tt-card p { color: rgba(255,255,255,.68); }
+.tt-card code { border-radius: 1px; color: #fff; background: rgba(255,255,255,.1); }
+
+/* 数字屏：去掉玻璃与渐变字，改成刻度底板、实心粗白数字、硬边进度尺 */
+.tt-metrics-section .tt-metrics {
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,.26);
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 14px), #090a0f;
+  box-shadow: 8px 8px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.tt-metrics-section .tt-metric { border-left-color: rgba(255,255,255,.18); }
+.tt-metrics-section .tt-num { font-weight: 700; letter-spacing: -.06em; background: none; color: #fff; -webkit-text-fill-color: #fff; filter: none; }
+.tt-metrics-section .tt-metric p { color: #fff; letter-spacing: .04em; }
+.tt-metrics-section .tt-metric small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .04em; color: rgba(255,255,255,.52); }
+.tt-mem-track {
+  height: 10px; border-radius: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 1px, transparent 1px 10px), rgba(255,255,255,.035);
+  box-shadow: none;
+}
+.tt-mem-fill { border-radius: 0; background: var(--tt-paper); box-shadow: none; }
+.tt-mem-row:nth-child(2) .tt-mem-fill { background: repeating-linear-gradient(135deg, rgba(255,255,255,.44) 0 2px, rgba(255,255,255,.12) 2px 6px); box-shadow: none; }
+.tt-mem-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.68); }
+.tt-mem-val { font-weight: 700; letter-spacing: -.01em; color: #fff; }
+
+/* 截图展台：白底黑字选中标签、刻度旋转环、内取景角标、硬边说明条；自动巡展/倾斜/拖拽等原样保留 */
+.tt-show-nav { gap: 0; border-top: 1px solid rgba(255,255,255,.3); border-bottom: 1px solid rgba(255,255,255,.3); }
+.tt-show-tab { border-radius: 0; border-bottom: 1px solid rgba(255,255,255,.11); color: rgba(255,255,255,.56); font-size: 13px; letter-spacing: .06em; }
+.tt-show-tab:last-child { border-bottom: 0; }
+.tt-show-tab:hover { background: rgba(255,255,255,.08); }
+.tt-show-tab:hover:not(.is-active) { color: rgba(255,255,255,.84); }
+.tt-show-tab.is-active { background: var(--tt-paper); color: var(--tt-ink); border-radius: 0; }
+.tt-show-tab.is-active::before { background: var(--tt-ink); box-shadow: none; }
+.tt-show-tab.is-active .tt-show-idx { color: rgba(5,6,10,.55); }
+.tt-show-count b { font-weight: 700; }
+.tt-show-name { padding: 3px 8px 2px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.05); color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; }
+.tt-stage::before { background: radial-gradient(circle, rgba(255,255,255,.09) 0%, rgba(255,255,255,.028) 36%, transparent 68%); filter: none; }
+.tt-stage::after { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.56) 0deg .42deg, transparent .42deg 5deg, rgba(255,255,255,.3) 4.42deg 4.86deg, transparent 4.86deg 10deg); }
+.tt-showcase .tt-shot { border-radius: 4px; border-color: rgba(255,255,255,.24); background: #08090d; }
+.tt-showcase .tt-shot.is-active { border-color: rgba(255,255,255,.86); box-shadow: 0 0 0 1px rgba(255,255,255,.22), 18px 18px 0 rgba(255,255,255,.09), 0 48px 94px -38px rgba(0,0,0,.96); }
+.tt-showcase .tt-shot::before {
+  content: ""; position: absolute; inset: 8px; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(#fff,#fff) left top/14px 1px no-repeat,
+    linear-gradient(#fff,#fff) left top/1px 14px no-repeat,
+    linear-gradient(#fff,#fff) right top/14px 1px no-repeat,
+    linear-gradient(#fff,#fff) right top/1px 14px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/14px 1px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/1px 14px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/14px 1px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/1px 14px no-repeat;
+  opacity: .72;
+}
+.tt-showcase .tt-shot figcaption {
+  padding: 13px 18px 11px; gap: 2px;
+  background: rgba(5,6,10,.94);
+  border-top: 1px solid rgba(255,255,255,.28);
+  font-family: 'Space Grotesk', 'Microsoft YaHei', sans-serif;
+  font-size: 15px; font-weight: 700; letter-spacing: .02em; color: #fff;
+}
+.tt-showcase .tt-shot figcaption small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .04em; color: rgba(255,255,255,.58); }
+
+/* 下载屏：硬边仪表板 + 白色高对比 CTA；旋转流光描边 / 铬字 / 光束 / 箭头浮动全部保留 */
+.tt-download-card {
+  border-radius: 3px;
+  box-shadow: 14px 14px 0 rgba(255,255,255,.075), 0 50px 110px -60px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.tt-download-card::before {
+  content: ""; position: absolute; inset: 10px; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(#fff,#fff) left top/16px 1px no-repeat,
+    linear-gradient(#fff,#fff) left top/1px 16px no-repeat,
+    linear-gradient(#fff,#fff) right top/16px 1px no-repeat,
+    linear-gradient(#fff,#fff) right top/1px 16px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/16px 1px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/1px 16px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/16px 1px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/1px 16px no-repeat;
+  opacity: .42;
+}
+.tt-download-card .tt-h2 { font-weight: 700; letter-spacing: -.06em; }
+.tt-dl-btn, .vp-doc .tt-dl-btn {
+  border-radius: 1px; background: var(--tt-paper); color: var(--tt-ink) !important;
+  -webkit-text-fill-color: var(--tt-ink);
+  border-color: var(--tt-paper); box-shadow: 6px 6px 0 rgba(255,255,255,.2);
+  font-weight: 700; letter-spacing: .015em;
+}
+.tt-dl-btn em, .vp-doc .tt-dl-btn em { color: rgba(5,6,10,.62) !important; -webkit-text-fill-color: rgba(5,6,10,.62); }
+.tt-dl-btn svg { stroke: var(--tt-ink); }
+.tt-dl-btn:hover { background: #fff; color: var(--tt-ink); border-color: #fff; box-shadow: 8px 8px 0 rgba(255,255,255,.3); }
+.tt-dl-alt { border-bottom-color: rgba(255,255,255,.45); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.tt-dl-meta { border-top-color: rgba(255,255,255,.2); }
+.tt-dl-meta dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.tt-copy { border-radius: 1px; }
+.tt-deck-footer .tt-livebar { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.tt-deck-footer .tt-live-clock { color: #fff; }
+
+/* 右侧导览：圆形点改为方刻度 */
+.tt-deck-dot-mark, .tt-deck-dot.is-active .tt-deck-dot-mark { border-radius: 0; }
+.tt-deck-dot-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: .16em; }
+.tt-deck-dot-num { font-weight: 600; }
+
+/* 文档页同步美术语言：更硬的标题、代码与引用边界 */
+.vp-doc h1 { font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+.vp-doc h2 { font-weight: 600; letter-spacing: -.015em; border-top-color: rgba(255,255,255,.2); }
+.vp-doc h3 { font-weight: 600; }
+.vp-doc blockquote { border-left: 4px solid var(--tt-paper); background: rgba(255,255,255,.04); }
+.vp-doc div[class*='language-'] { border-radius: 2px; border: 1px solid rgba(255,255,255,.16); background: #090a0f; }
+.vp-doc .custom-block { border-radius: 2px; }
+
+@media (max-width: 768px) {
+  body { background-attachment: scroll; background-size: auto, 24px 24px, 24px 24px, 120px 120px, 120px 120px; }
+  .tt-dial-frame { width: 100vw; height: 42vh; }
+  .tt-dial-sweep { width: min(86%, 360px); }
+  .tt-dial-readout { font-size: 8px; letter-spacing: .11em; }
+  .tt-dial-tl { left: 16px; top: 72px; }
+  .tt-dial-br { right: 16px; bottom: 12px; }
+  .tt-dial-tr, .tt-dial-bl { display: none; }
+  .VPHome .VPHero .name { font-size: 2.05rem !important; }
+  .VPHome .VPHero .main .heading::before { font-size: 9px; letter-spacing: .16em; margin-bottom: 10px; }
+  .tt-panel .tt-kicker { margin-bottom: 14px; }
+  .tt-show-nav { border-top: 0; border-bottom: 0; }
+  .tt-show-tab { border-bottom: 0; padding: 8px 11px; font-size: 12px; }
+  .tt-showcase .tt-shot figcaption { padding: 11px 14px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-dial-sweep { animation: none !important; opacity: .32; }
+}
+
+
 

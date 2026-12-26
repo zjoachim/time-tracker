@@ -595,6 +595,33 @@ function ensureHeroGhost() {
   hero.insertBefore(g, hero.firstChild)
 }
 
+// 机械计时仪器：点云背后的刻度盘 / 十字分划 / 游标读数（纯装饰 SVG，不拦截指针）
+function ensureInstrumentDial() {
+  if (typeof document === 'undefined' || document.querySelector('.tt-dial-frame')) return
+  if (!document.querySelector('.VPHome')) return
+  let ticks = ''
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2 - Math.PI / 2
+    const major = i % 10 === 0
+    const mid = i % 5 === 0
+    const r1 = major ? 352 : (mid ? 382 : 398)
+    const r2 = 424
+    const x1 = (500 + Math.cos(a) * r1).toFixed(1), y1 = (500 + Math.sin(a) * r1).toFixed(1)
+    const x2 = (500 + Math.cos(a) * r2).toFixed(1), y2 = (500 + Math.sin(a) * r2).toFixed(1)
+    ticks += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke-opacity="' + (major ? '0.9' : mid ? '0.5' : '0.22') + '" stroke-width="' + (major ? 2 : mid ? 1.2 : 0.8) + '"/>'
+  }
+  const svg = '<svg class="tt-dial-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff"><circle cx="500" cy="500" r="428" stroke-opacity=".22" stroke-width="1"/><circle cx="500" cy="500" r="334" stroke-opacity=".12" stroke-width="1" stroke-dasharray="2 9"/><circle cx="500" cy="500" r="300" stroke-opacity=".09" stroke-width="1"/><line x1="66" y1="500" x2="934" y2="500" stroke-opacity=".08" stroke-dasharray="1 9"/><line x1="500" y1="66" x2="500" y2="934" stroke-opacity=".08" stroke-dasharray="1 9"/><g stroke="#fff">' + ticks + '</g><g fill="#fff" fill-opacity=".46" font-family="Space Grotesk, Inter, sans-serif" font-size="21" font-weight="500" text-anchor="middle"><text x="500" y="199">00</text><text x="810" y="508">15</text><text x="500" y="817">30</text><text x="190" y="508">45</text></g></g></svg>'
+  const f = document.createElement('div')
+  f.className = 'tt-dial-frame'
+  f.setAttribute('aria-hidden', 'true')
+  f.innerHTML = '<div class="tt-dial-sweep"></div>' + svg + '<span class="tt-dial-readout tt-dial-tl">TT—03 / CHRONOGRAPH</span><span class="tt-dial-readout tt-dial-tr">REF. 3.0.1 — LOCAL ONLY</span><span class="tt-dial-readout tt-dial-bl">WINDOWS 10/11 · 64-BIT</span><span class="tt-dial-readout tt-dial-br">± 0.1 s / 60 Hz · 9 PAGES</span>'
+  document.body.appendChild(f)
+}
+function removeInstrumentDial() {
+  const f = document.querySelector('.tt-dial-frame')
+  if (f && f.parentNode) f.parentNode.removeChild(f)
+}
+
 // ───────────────────────── 11. 路由切换幕布（整屏标题卡 + 向上揭开） ─────────────────────────
 let veil = null, veilTimer = 0, veilShownAt = 0
 function veilInfo(to) {
@@ -633,8 +660,16 @@ export function veilCover(to) {
   void veil.offsetWidth
   veil.style.transition = ''
 }
+export function veilCancel() {
+  clearTimeout(veilTimer)
+  if (!veil) return
+  veil.style.transition = 'none'
+  veil.classList.remove('is-cover', 'is-reveal')
+  void veil.offsetWidth
+  veil.style.transition = ''
+}
 export function veilReveal() {
-  if (!veil || isReduced()) return
+  if (!veil || isReduced() || !veil.classList.contains('is-cover')) return
   clearTimeout(veilTimer)
   const wait = Math.max(80, 250 - (performance.now() - veilShownAt))
   veilTimer = setTimeout(function () {
@@ -878,7 +913,7 @@ export function refreshFx(isHomeArg) {
   }
 
   if (is404) {
-    stopHeroSparkles(); stopHomeFx(); refreshDeck(false)
+    stopHeroSparkles(); stopHomeFx(); refreshDeck(false); removeInstrumentDial()
     if (dotCanvas) { dotActive = false; dotCanvas.classList.remove('is-on'); dotWaves = []; dotPointer.active = false; if (dotCtx) dotCtx.clearRect(0, 0, dotW, dotH) }
     if (backBtn) backBtn.classList.remove('is-shown')
     if (progEl) progEl.classList.remove('is-on')
@@ -906,11 +941,13 @@ export function refreshFx(isHomeArg) {
     scheduleHomeFx()
     ensureScrollCue()
     ensureHeroGhost()
+    ensureInstrumentDial()
     refreshDeck(true)
   } else {
     stopHeroSparkles()
     stopHomeFx()
     refreshDeck(false)
+    removeInstrumentDial()
     setupDotGrid()
     dotCanvas.classList.add('is-on')
     dotActive = true

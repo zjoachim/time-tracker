@@ -1,7 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import { initTocMarker } from './toc.js'
-import { initFxOnce, refreshFx, veilCover, veilReveal } from './fx.js'
+import { initFxOnce, refreshFx, veilCover, veilReveal, veilCancel } from './fx.js'
 
 export default {
   extends: DefaultTheme,
@@ -39,6 +39,8 @@ export default {
       const range = Math.max(1, window.innerHeight * (mobile ? 0.2 : 0.3))
       const k = Math.min(1, Math.max(0, (window.scrollY || 0) / range))
       c.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
+      const dial = document.querySelector('.tt-dial-frame')
+      if (dial) dial.style.opacity = k >= 1 ? '0' : (1 - k).toFixed(3)
     }
 
     function syncHero() {
@@ -74,12 +76,25 @@ export default {
     }, { passive: true })
 
     function pathOnly(v) { return String(v || '').split('#')[0].split('?')[0] }
+    function isHomeTarget(v) {
+      const p = pathOnly(v).replace(/\.html$/, '')
+      return p === '/' || p === '/index' || p === '/time-tracker' || p === '/time-tracker/index'
+    }
 
     // 页面切换过渡：不再让 .VPContent 变透明再淡入（那会先黑一下再亮，视觉上就是闪烁）。
     // 跨页瞬间用整屏字幕盖满，待新页面 DOM 就绪后整幅向上揭开；页面本身始终保持 opacity:1。
     router.onBeforeRouteChange = (to, from) => {
       const same = typeof to === 'string' && typeof from === 'string' && pathOnly(to) === pathOnly(from)
-      if (!same) veilCover(to)
+      if (same) return
+      // 首页与文档页之间不用整屏遮罩：保留并让用户看到点云停靠右下 / 滑回原位的 0.9s 动画。
+      // 离开首页时钩子里的 from 不一定传入，这里以当前仍在 DOM 中的 .VPHome 为准；去首页看目标路径。
+      const leavingHome = isHome()
+      const goingHome = typeof to === 'string' && isHomeTarget(to)
+      if (leavingHome || goingHome) {
+        veilCancel()
+        return
+      }
+      veilCover(to)
     }
     router.onAfterRouteChanged = () => {
       if (!isHome()) {
