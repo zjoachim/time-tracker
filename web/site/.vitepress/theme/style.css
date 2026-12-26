@@ -130,3 +130,170 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   #hero-clock-canvas { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   第二批动效（React Bits / Aceternity UI / Uiverse 风格，原生实现）
+   · Shiny Text（顶栏字标）
+   · Glare / Specular（首屏按钮）
+   · Click Spark / Dot Grid / Sparkles
+   · Tracing Beam（文档页左侧阅读光束）
+   · Scroll Reveal（文档 h2）
+   · Back to top（进度环 + 箭头）
+   ══════════════════════════════════════════════════════════════ */
+
+/* 层叠：正文在内容之上；点云 / 点阵在正文之下 */
+#app { position: relative; z-index: 2; }
+body > #hero-clock-canvas { z-index: 1; }
+
+/* ── Shiny Text：顶栏字标上的流光（React Bits /text-animations/shiny-text） ── */
+.VPNavBarTitle .title > span {
+  background-image: linear-gradient(110deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.78) 36%, #fff 48%, rgba(255,255,255,.78) 60%, rgba(255,255,255,.78) 100%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  animation: tt-shiny-text 6s linear infinite;
+}
+@keyframes tt-shiny-text {
+  0%   { background-position: 100% 0; }
+  46%  { background-position: 0% 0; }
+  100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .VPNavBarTitle .title > span {
+    animation: none; background: none;
+    -webkit-text-fill-color: currentColor; color: rgba(255,255,255,.85) !important;
+  }
+}
+
+/* ── Glare / Specular：首屏按钮高光跟随鼠标 + 扫光（React Bits /glare-hover） ── */
+.VPHome .VPHero .actions .VPButton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+.VPHome .VPHero .actions .action:first-child .VPButton {
+  border: 1px solid rgba(255,255,255,.34) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.055)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 10px 30px -18px rgba(255,255,255,.45);
+}
+.VPHome .VPHero .actions .action:first-child .VPButton:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,.68) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 38px -16px rgba(255,255,255,.6), 0 0 0 1px rgba(255,255,255,.08);
+}
+.VPHome .VPHero .actions .VPButton::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.4), rgba(255,255,255,.08) 45%, transparent 70%);
+  transition: opacity 0.28s ease;
+}
+.VPHome .VPHero .actions .VPButton:hover::before { opacity: 1; }
+.VPHome .VPHero .actions .VPButton::after {
+  content: "";
+  position: absolute; top: -40%; bottom: -40%; left: -70%; width: 46%;
+  z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.72s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.VPHome .VPHero .actions .VPButton:hover::after { left: 130%; }
+
+/* ── Click Spark：点击处迸出的细火花（React Bits /animations/click-spark） ── */
+#tt-click-sparks {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 9999; pointer-events: none;
+}
+
+/* ── Dot Grid：文档页的点阵背景，光标附近点亮、点击扩散波纹（React Bits /backgrounds/dot-grid） ── */
+#tt-dotgrid {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background-image: radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.45px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 125% 105% at 50% 38%, #000 26%, rgba(0,0,0,.72) 62%, rgba(0,0,0,.35) 100%);
+  mask-image: radial-gradient(ellipse 125% 105% at 50% 38%, #000 26%, rgba(0,0,0,.72) 62%, rgba(0,0,0,.35) 100%);
+}
+#tt-dotgrid.is-on { opacity: 1; }
+
+/* ── Sparkles：首页 hero 文字块周围的闪烁星点（Aceternity /components/sparkles） ── */
+.VPHome .VPHero .main { position: relative; isolation: isolate; }
+.VPHome .VPHero .main > .heading,
+.VPHome .VPHero .main > .tagline,
+.VPHome .VPHero .main > .actions { position: relative; z-index: 1; }
+.tt-hero-sparkles { position: absolute; z-index: 0; pointer-events: none; opacity: .9; }
+
+/* ── Tracing Beam：文档正文左侧随滚动前进的光束（Aceternity /components/tracing-beam） ── */
+.vp-doc > .tt-trace-beam {
+  position: absolute; left: -26px; top: 0; bottom: 0;
+  width: 1px; z-index: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,.03), rgba(255,255,255,.12));
+}
+.tt-trace-beam-fill {
+  position: absolute; left: 0; top: 0;
+  width: 1px; height: 0%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.9));
+  box-shadow: 0 0 10px rgba(255,255,255,.55);
+  transition: height 0.15s linear;
+}
+.tt-trace-beam-fill::after {
+  content: "";
+  position: absolute; left: -3px; bottom: -3px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 14px 4px rgba(255,255,255,.55);
+}
+@media (max-width: 1100px) { .vp-doc > .tt-trace-beam { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-trace-beam-fill { transition: none; } }
+
+/* ── Scroll Reveal：文档 h2 进入视口时轻微去模糊浮现（React Bits /text-animations/scroll-reveal） ── */
+@media (prefers-reduced-motion: no-preference) {
+  .vp-doc h2.tt-rv {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(7px);
+    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease;
+  }
+  .vp-doc h2.tt-rv.tt-in { opacity: 1; transform: none; filter: none; }
+}
+
+/* ── Back to top：右下角回顶按钮 + 阅读进度环（Uiverse /vinodjangid07/afraid-falcon-17） ── */
+.tt-backtop {
+  position: fixed; right: 30px; bottom: 32px; z-index: 60;
+  width: 46px; height: 46px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(12,12,18,.72);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: rgba(255,255,255,.82);
+  cursor: pointer;
+  display: grid; place-items: center;
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px) scale(.92);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), bottom 0.9s cubic-bezier(0.22, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+  will-change: opacity, transform, bottom;
+}
+.tt-backtop.is-shown { opacity: 1; pointer-events: auto; transform: none; }
+.tt-backtop:hover { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(24,24,34,.88); box-shadow: 0 0 28px -8px rgba(255,255,255,.42); }
+.tt-backtop:active { transform: scale(.93); }
+.tt-backtop:focus-visible { outline: 1px solid rgba(255,255,255,.6); outline-offset: 3px; }
+.tt-backtop-ring { position: absolute; inset: -1px; width: 48px; height: 48px; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+.tt-backtop-ring circle { fill: none; stroke-width: 1.5; }
+.tt-backtop-track { stroke: rgba(255,255,255,.1); }
+.tt-backtop-prog { stroke: rgba(255,255,255,.75); stroke-linecap: round; transition: stroke-dashoffset 0.12s linear; }
+.tt-backtop-arrow { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tt-backtop:hover .tt-backtop-arrow { transform: translateY(-2px); }
+html.tt-docked .tt-backtop { bottom: 252px; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-backtop { transition: opacity 0.2s ease, border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease; transform: none; }
+  html.tt-docked .tt-backtop { bottom: 252px; }
+}

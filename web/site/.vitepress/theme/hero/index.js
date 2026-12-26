@@ -124,6 +124,7 @@ class Hero {
     const home = document.querySelector('.VPHome')
     if (home) home.classList.add('skeleton-loaded')
     this._sync()
+    this._markDock()
   }
 
   // 切到文档页：滑到右下角空白处。窗口太窄（<1000px）时先藏起来，放大后再回来。
@@ -137,6 +138,7 @@ class Hero {
     this.canvas.style.display = ''
     this._applyDock()
     this._sync()
+    this._markDock()
   }
 
   hide() {
@@ -147,6 +149,7 @@ class Hero {
     this.canvas.style.transform = ''
     this._scaleMats(0)
     this._sync()
+    this._markDock()
   }
 
   _isDockable() {
@@ -179,6 +182,7 @@ class Hero {
     if (!this._isDockable()) {
       canvas.style.display = 'none'
       this.visible = false
+      this._markDock()
       return
     }
     canvas.style.display = ''
@@ -192,6 +196,12 @@ class Hero {
     const tx = window.innerWidth - mx - sw / 2 - cx * s
     const ty = window.innerHeight - my - sh / 2 - cy * s
     canvas.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')'
+    this._markDock()
+  }
+
+  _markDock() {
+    if (typeof document === 'undefined') return
+    document.documentElement.classList.toggle('tt-docked', this.mode === 'docked' && this.visible)
   }
 
   _sync() {
@@ -307,6 +317,7 @@ class Hero {
     })
     this.renderer && this.renderer.dispose()
     this.canvas && this.canvas.remove()
+    if (typeof document !== 'undefined') document.documentElement.classList.remove('tt-docked')
     hero = null
   }
 }

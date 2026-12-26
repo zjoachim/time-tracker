@@ -1,6 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import { initTocMarker } from './toc.js'
+import { initFxOnce, refreshFx } from './fx.js'
 
 export default {
   extends: DefaultTheme,
@@ -63,13 +64,16 @@ export default {
       requestAnimationFrame(() => {
         syncHero()
         initTocMarker()
+        refreshFx(isHome())
       })
+      setTimeout(() => refreshFx(isHome()), 180)
     }
 
     // 首屏：等空闲再拉 three，不跟正文抢带宽
     const idle = window.requestIdleCallback
       ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
       : (fn) => setTimeout(fn, 350)
-    idle(() => { syncHero(); initTocMarker() })
+    initFxOnce()
+    idle(() => { syncHero(); initTocMarker(); refreshFx(isHome()) })
   },
 }
