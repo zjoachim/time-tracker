@@ -10,14 +10,21 @@ Time Tracker 用 Python 3.14 同时写界面和采集，没有前端构建链：
 </div>
 
 <nav class="tt-src-index" aria-label="本页索引">
-  <a href="#modules"><span>01</span>目录结构</a>
-  <a href="#rendering"><span>02</span>界面怎么画</a>
-  <a href="#collection"><span>03</span>采集怎么算</a>
-  <a href="#storage"><span>04</span>数据</a>
-  <a href="#packaging"><span>05</span>打包</a>
-  <a href="#legacy"><span>06</span>上一代</a>
-  <a href="#license"><span>07</span>许可证</a>
+  <a href="#reader"><span>01</span>源码浏览器</a>
+  <a href="#modules"><span>02</span>目录结构</a>
+  <a href="#rendering"><span>03</span>界面怎么画</a>
+  <a href="#collection"><span>04</span>采集怎么算</a>
+  <a href="#storage"><span>05</span>数据</a>
+  <a href="#packaging"><span>06</span>打包</a>
+  <a href="#legacy"><span>07</span>上一代</a>
+  <a href="#license"><span>08</span>许可证</a>
 </nav>
+
+## 源码浏览器 {#reader}
+
+下面不是节选。左侧按目录选择文件，右侧显示该文件的完整源码；支持筛选、键盘切换、复制当前文件与打开原文件。全部为 v3 公开发布版本的实际文件，只读浏览。
+
+<div id="tt-src-browser" class="tt-src-browser" data-state="loading"><div class="tt-sb-loading"><span>正在装载源文件索引…</span></div></div>
 
 ## 目录结构 {#modules}
 

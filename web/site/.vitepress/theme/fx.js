@@ -49,15 +49,25 @@ function setupSpark() {
   sparkCtx = sparkCanvas.getContext('2d')
   resizeSpark()
 }
+// 纸面用墨色火花，暗底与深色仪表内部保持白色火花。
+function sparkOnPaper(target) {
+  if (!target || !target.closest) return false
+  const darkHost = '.tt-shot,.tt-card-icon,.tt-download-card,.tt-deck-footer,.tt-kicker,.tt-show-tab.is-active,.tt-dl-btn,.VPNavBar,.VPFooter,.tt-src-ledger,.tt-src-license,.tt-src-fact,.tt-src-codecap,.tt-map-ui,.tt-src-codecap + div[class*="language-"],.vp-doc._source h1,.tt-src-browser,.tt-veil'
+  if (target.closest(darkHost)) return false
+  if (target.closest('.tt-deck-rail,.tt-backtop')) return document.documentElement.classList.contains('tt-source-mode') || !!document.querySelector('.tt-panel.is-active.tt-paper')
+  if (target.closest('.tt-paper')) return true
+  return document.documentElement.classList.contains('tt-source-mode')
+}
 function onSparkClick(e) {
   if (e.button !== 0 || isReduced()) return
   if (!sparkCanvas) setupSpark()
   const x = e.clientX, y = e.clientY
+  const ink = sparkOnPaper(e.target)
   const n = 11
   for (let i = 0; i < n; i++) {
     const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.55
     const sp = 120 + Math.random() * 190
-    sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.36 + Math.random() * 0.2, w: 0.8 + Math.random() * 0.9 })
+    sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 0.36 + Math.random() * 0.2, w: 0.8 + Math.random() * 0.9, ink: ink })
   }
   if (!sparkRaf) { sparkLast = 0; sparkRaf = requestAnimationFrame(stepSpark) }
 }
@@ -74,7 +84,7 @@ function stepSpark(now) {
     p.x += p.vx * dt; p.y += p.vy * dt
     p.vx *= Math.exp(-3.4 * dt); p.vy *= Math.exp(-3.4 * dt); p.vy += 90 * dt
     const k = 1 - p.age / p.life
-    sparkCtx.strokeStyle = 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')'
+    sparkCtx.strokeStyle = (p.ink ? 'rgba(8,9,12,' : 'rgba(255,255,255,') + (0.9 * k).toFixed(3) + ')'
     sparkCtx.lineWidth = p.w * (0.45 + 0.55 * k)
     sparkCtx.lineCap = 'round'
     const tail = 0.018
@@ -183,6 +193,7 @@ function drawDotGrid(now) {
   if (!dotCtx || !dotActive) return
   dotCtx.clearRect(0, 0, dotW, dotH)
   const sp = DOT_GAP
+  const dotRgb = document.documentElement.classList.contains('tt-source-mode') ? '8,9,12' : '255,255,255'
   const cols = Math.ceil(dotW / sp) + 1
   const rows = Math.ceil(dotH / sp) + 1
   for (let iy = 0; iy < rows; iy++) {
@@ -208,7 +219,7 @@ function drawDotGrid(now) {
         }
       }
       if (boost > 0.03) {
-        dotCtx.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, boost * 0.78).toFixed(3) + ')'
+        dotCtx.fillStyle = 'rgba(' + dotRgb + ',' + Math.min(0.85, boost * 0.78).toFixed(3) + ')'
         dotCtx.beginPath()
         dotCtx.arc(x, y, 0.95 + boost * 1.9, 0, 6.2832)
         dotCtx.fill()
@@ -955,6 +966,9 @@ export function refreshFx(isHomeArg) {
     dotCanvas.classList.add('is-on')
     dotActive = true
     resizeDotGrid()
+    if (document.documentElement.classList.contains('tt-source-mode')) {
+      import('./source-browser.js').then(function (mod) { mod.mountSourceBrowser(document.getElementById('tt-src-browser')) }).catch(function (e) { console.warn('[source] browser load failed', e) })
+    }
     initDocsNow()
     requestAnimationFrame(initDocsNow)
     setTimeout(initDocsNow, 120)
