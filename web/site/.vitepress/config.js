@@ -10,10 +10,27 @@ export default defineConfig({
 
   appearance: 'dark',
 
+  // 首页首屏点云：给 hero 动态块稳定文件名，并只在首页 HTML 里提前发起 modulepreload。
+  // 文档页不输出这条预载，仍不会下载 three / 点云代码。
+  transformHead({ pageData }) {
+    if (pageData.relativePath === 'index.md') {
+      return [['link', { rel: 'modulepreload', href: 'assets/chunks/hero.js' }]]
+    }
+  },
+
   vite: {
     build: {
       // three 走本地打包（不再从 unpkg CDN 拉），只在首页按需加载
       chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          chunkFileNames(chunk) {
+            const id = String(chunk.facadeModuleId || '').replace(/\\/g, '/')
+            if (id.endsWith('/hero/index.js')) return 'assets/chunks/hero.js'
+            return 'assets/chunks/[name]-[hash].js'
+          },
+        },
+      },
     }
   },
 

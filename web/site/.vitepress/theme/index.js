@@ -135,7 +135,16 @@ export default {
         : (fn) => setTimeout(fn, 60)
       idle(() => { syncSourceMode(); syncHero(); initTocMarker(); refreshFx(isHome()) })
     }
+    // 点云首帧不能等 load + 空闲回调：主题入口一执行就先下载 three（与 Vue hydration 并行）。
+    // 模块就绪即挂载并首绘，不等文末的 startHome；只有首页走这里，文档页仍不下载点云资源。
     initFxOnce()
+    if (isHomePath() || isHome()) {
+      ensureHero().then((h) => {
+        if (!h || !isHome()) return
+        if (h.mode !== 'home') h.show()
+        syncHeroFade()
+      })
+    }
     if (document.readyState === 'complete') {
       requestAnimationFrame(() => requestAnimationFrame(startHome))
     } else {
