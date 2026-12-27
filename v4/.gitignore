@@ -1,0 +1,4 @@
+/target/
+/v4/
+**/__pycache__/
+*.pyc

@@ -1,0 +1,8 @@
+// Time Tracker executable icon resource (Explorer / shortcuts / taskbar pins).
+// Compiled by ../build.rs with the Windows SDK resource compiler (rc.exe) into
+// a COFF .res that build.rs passes to the MSVC linker for time-tracker.exe.
+// Paths resolve relative to this assets/ directory (build.rs sets the cwd).
+//
+// Resource id 1 = icon group. assets/time-tracker.ico holds 8 pre-rendered
+// sizes: 16, 20, 24, 32, 48, 64, 128 px as 32bpp DIBs + 256 px as PNG.
+1 ICON "time-tracker.ico"

@@ -1,0 +1,45 @@
+# 依赖与构建
+node_modules/
+__pycache__/
+*.pyc
+*.spec
+*.log
+build/
+dist/
+v3/build/
+v3/build*/
+v3/dist/
+v3/dist*/
+v4/target/
+
+# 编辑器与系统文件
+.claude/
+.mimocode/
+.netlify/
+.DS_Store
+Thumbs.db
+
+# 本地工作区产物（不随仓库提交）
+/web/
+/.github/
+/netlify.toml
+/.drawai-cache/
+/.drawai-motion/
+/.dsh-longtask/
+/.tmp-sess-inspect/
+/CLAUDE.md
+/External materials/
+/External source code/
+/杂/
+/docs/
+/output/
+/picture/
+/untitled.drawai
+/apptimer_selftest.txt
+/v3_selftest.pdf
+/v4/docs/
+/v4/picture/
+/v4/promo/
+/v4/tools/*.ps1
+/v4/tools/*.cs
+/v4/tools/v4_e2e_*.py
